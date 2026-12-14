@@ -1,6 +1,6 @@
 {
-  "name": "Doomsday Trainer",
-  "short_name": "Doomsday",
+  "name": "Weekday Trainer",
+  "short_name": "Weekday",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

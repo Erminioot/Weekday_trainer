@@ -1,4 +1,4 @@
-const CACHE = "doomsday-cache-v9";
+const CACHE = "weekday-cache-v11";
 const ASSETS = [
   "./",
   "./index.html",

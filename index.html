@@ -1,1414 +1,574 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Doomsday Trainer</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Weekday Trainer</title>
+<meta name="apple-mobile-web-app-title" content="Weekday">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<style>
+  :root{
+    --bg:#f4f4f2; --card:#fff; --fg:#111; --muted:#6b6b6b; --line:#e2e2df;
+    --btn:#fff; --btnLine:#c9c9c4; --accent:#111; --accentFg:#fff;
+    --ok:#d8f5cc; --okLine:#3c8a2c; --bad:#ffd6d6; --badLine:#b83232;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111; --card:#1c1c1c; --fg:#f2f2f2; --muted:#9a9a9a; --line:#2e2e2e;
+      --btn:#242424; --btnLine:#3a3a3a; --accent:#f2f2f2; --accentFg:#111;
+      --ok:#1f3a19; --okLine:#6fc25a; --bad:#46201f; --badLine:#e06b6b;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit}
 
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#ffffff">
+  .app{display:flex;flex-direction:column;min-height:100dvh;max-width:520px;margin:0 auto;
+    padding-top:env(safe-area-inset-top)}
 
-  <style>
-    :root{ --bottomBarPad: 140px; }
+  /* Header */
+  header{display:flex;gap:8px;align-items:center;padding:10px 12px 6px}
+  .seg{display:flex;flex:1;background:var(--line);border-radius:12px;padding:3px}
+  .seg button{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:9px;
+    font-weight:800;font-size:15px;cursor:pointer}
+  .seg button.active{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .iconBtn{border:1px solid var(--btnLine);background:var(--btn);border-radius:12px;
+    width:44px;height:42px;font-size:20px;cursor:pointer}
+  .iconBtn.active{background:var(--accent);color:var(--accentFg);border-color:var(--accent)}
 
-    body{
-      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-      margin:14px;
-      max-width:760px;
-      padding-bottom: var(--bottomBarPad);
-    }
+  main{flex:1;padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 
-    .tabs{ display:flex; gap:10px; margin:0 0 10px; }
-    .tabBtn{
-      font-size:16px; padding:10px 12px; border-radius:10px;
-      border:1px solid #bbb; background:#fff; font-weight:900; cursor:pointer;
-    }
-    .tabBtn.active{ background:#111; color:#fff; border-color:#111; }
+  /* Settings */
+  #settings{display:none}
+  #settings.open{display:block}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row + .row{margin-top:12px}
+  .lbl{font-size:13px;font-weight:700;color:var(--muted)}
+  input[type=number],input[type=text]{font-size:17px;padding:9px 10px;border-radius:10px;
+    border:1px solid var(--btnLine);background:var(--btn);color:var(--fg);width:96px}
+  .chip{border:1px solid var(--btnLine);background:var(--btn);border-radius:999px;
+    padding:7px 12px;font-size:14px;font-weight:700;cursor:pointer}
+  .chip.active{background:var(--accent);color:var(--accentFg);border-color:var(--accent)}
+  .chip:disabled{opacity:.4;cursor:not-allowed}
+  label.check{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600}
+  label.check input{width:18px;height:18px}
 
-    .topLine{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 2px 8px; }
-    .topLine .spacer{flex:1;}
-    .topLine label{ font-size:14px; font-weight:900; display:flex; align-items:center; gap:8px; white-space:nowrap; }
-    input[type="checkbox"],input[type="radio"]{ transform:scale(1.15); }
+  /* Main card */
+  #mainCard{transition:background-color .12s,border-color .12s;text-align:center;
+    min-height:170px;display:flex;flex-direction:column}
+  #mainCard.ok{background:var(--ok);border-color:var(--okLine)}
+  #mainCard.bad{background:var(--bad);border-color:var(--badLine)}
+  .cardTop{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
+  .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;color:var(--muted)}
+  .date{font-size:clamp(28px,8.5vw,40px);font-weight:900;margin:auto 0 6px;padding-top:10px;line-height:1.15}
+  .date.idle{color:var(--muted);font-size:22px;font-weight:700}
+  .answer{font-size:28px;font-weight:900;margin-top:6px}
+  .leap{font-size:14px;font-style:italic;color:var(--muted);margin-top:2px}
+  .explain{margin:12px auto 0;text-align:left;font-size:14px;line-height:1.55;
+    border-top:1px dashed var(--btnLine);padding-top:10px;max-width:360px;
+    font-variant-numeric:tabular-nums}
+  .explain b{font-weight:800}
+  .cardActions{margin-top:10px}
+  .small{border:1px solid var(--btnLine);background:var(--btn);border-radius:10px;
+    padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer}
 
-    .card{ border:1px solid #ddd; border-radius:14px; padding:14px; margin:10px 0; background:#fff; }
+  /* Verify */
+  #verifyIn{width:100%;max-width:260px;text-align:center;font-size:22px;padding:12px}
 
-    .setupTop{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    .setupLeft{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  /* Stats */
+  .statsGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:15px}
+  .statsGrid div{display:flex;justify-content:space-between}
+  .statsGrid strong{font-variant-numeric:tabular-nums}
+  .statsHead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
+  .statsHead:first-child{margin-top:0}
+  .statsHead span{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  details summary{cursor:pointer;font-weight:800;margin-top:12px;font-size:15px}
+  .errItem{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;
+    border-bottom:1px dashed var(--line)}
+  .errItem:last-child{border-bottom:0}
 
-    .btnSmall{
-      font-size:16px; padding:10px 12px; border-radius:10px;
-      border:1px solid #bbb; background:#fff; font-weight:900; cursor:pointer;
-    }
-    .btnSmall:disabled{ opacity:.45; cursor:not-allowed; }
+  /* Action bar */
+  .bar{position:sticky;bottom:0;background:var(--bg);padding:10px 12px;
+    padding-bottom:calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .big{width:100%;font-size:20px;font-weight:900;padding:18px;border-radius:14px;
+    border:1px solid var(--btnLine);background:var(--btn);cursor:pointer}
+  .big.primary{background:var(--accent);color:var(--accentFg);border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .day{position:relative;font-size:18px;font-weight:800;padding:14px 6px;border-radius:12px;
+    border:1px solid var(--btnLine);background:var(--btn);cursor:pointer}
+  .day:active{transform:scale(.98)}
+  .day.wide{grid-column:1/span 2}
+  .day .n{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;
+    color:var(--muted);font-weight:700}
+  .skip{display:block;margin:8px auto 0;border:0;background:transparent;color:var(--muted);
+    font-size:14px;font-weight:700;padding:6px 14px;cursor:pointer}
+  .hidden{display:none !important}
 
-    .rangeGrid{
-      display:grid; grid-template-columns: 1fr 1fr; gap:14px;
-      align-items:center; margin-top:10px;
-    }
-    label.inline{ font-size:14px; display:flex; align-items:center; gap:8px; font-weight:700; }
-    input[type="number"]{
-      font-size:18px; padding:10px; border-radius:10px;
-      border:1px solid #ccc; width:120px;
-    }
-    .rowToggles{ display:flex; align-items:center; gap:18px; margin-top:8px; flex-wrap:wrap; }
-
-    .mainCard{ transition:background-color .12s ease; }
-    .mainOk{ background:#d8f9c9; }
-    .mainBad{ background:#ffd0d0; }
-
-    .date{
-      font-size:44px; font-weight:900; text-align:center;
-      margin:14px 0 10px; min-height:52px;
-    }
-    .dateHidden{ display:none; }
-
-    .answer{
-      font-size:30px; font-weight:900; text-align:center;
-      margin:8px 0 6px; line-height:1.1;
-    }
-    .leapNote{ font-size:16px; font-style:italic; font-weight:600; margin-top:6px; color:#333; }
-    .saveWrap{ display:flex; justify-content:center; margin-top:10px; }
-
-    /* Quiz */
-    #quizBlock{ display:none; }
-    .quizGrid{
-      display:grid; grid-template-columns: 1fr 1fr;
-      gap:12px 12px; margin:12px auto 6px; max-width:560px;
-    }
-    .quizBtn{
-      font-size:18px; padding:14px 10px; border-radius:12px;
-      border:1px solid #bbb; background:#fff; font-weight:900; cursor:pointer; min-width:0;
-    }
-    .quizBtn:disabled{ opacity:.45; cursor:not-allowed; }
-    .quizBtn.dom{ grid-column:1 / span 2; }
-
-    .quizMsg{ text-align:center; font-size:44px; font-weight:900; margin:14px 0 8px; }
-
-    .quizNextWrap{ display:none; justify-content:center; margin-top:12px; }
-    .quizNextBtn{
-      width:92%; max-width:560px; font-size:26px; padding:20px 16px;
-      border-radius:14px; border:1px solid #bbb; background:#fff; font-weight:900; cursor:pointer;
-    }
-
-    /* Stats cards */
-    .statsTopRow{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    .statsTopLeft{ font-size:16px; font-weight:900; white-space:nowrap; min-width:90px; }
-    .statsTopMid{
-      flex:1; text-align:center; font-size:24px; font-weight:900;
-      text-decoration:underline; white-space:nowrap;
-    }
-    .statsBox{
-      border:1px solid #ddd; border-radius:12px; padding:12px 14px;
-      margin-top:12px; display:grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap:10px 18px;
-    }
-    .statRow{ display:flex; justify-content:space-between; gap:10px; font-size:16px; }
-
-    #trainingStatsCard{display:none;}
-    #quizSessionCard{display:none;}
-    #quizStatsCard{display:none;}
-
-    /* Error log UI */
-    details.errDetails{ margin-top:12px; }
-    details.errDetails summary{
-      cursor:pointer;
-      font-weight:900;
-      list-style:none;
-    }
-    details.errDetails summary::-webkit-details-marker{ display:none; }
-    .errPanel{
-      margin-top:10px;
-      border:1px solid #ddd;
-      border-radius:12px;
-      padding:10px 12px;
-    }
-    .errPanelTop{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      margin-bottom:8px;
-    }
-    .errList{
-      display:flex;
-      flex-direction:column;
-      gap:6px;
-      font-size:14px;
-      line-height:1.25;
-    }
-    .errItem{
-      display:flex;
-      justify-content:space-between;
-      gap:10px;
-      border-bottom:1px dashed #e6e6e6;
-      padding-bottom:6px;
-    }
-    .errItem:last-child{ border-bottom:none; padding-bottom:0; }
-    .errLeft{ font-weight:800; }
-    .errRight{ white-space:nowrap; font-weight:800; }
-
-    /* Verify */
-    #verifyBlock{ display:none; }
-    .verifyRow{
-      display:flex; gap:10px; align-items:center;
-      flex-wrap:wrap; justify-content:center; margin-top:10px;
-    }
-    .verifyRow input{
-      font-size:20px; padding:12px 12px; border-radius:12px;
-      border:1px solid #ccc; width:220px; text-align:center;
-    }
-    .verifyOut{
-      text-align:center; margin-top:12px;
-      font-size:26px; font-weight:900; line-height:1.2;
-    }
-
-    /* Bottom bar */
-    .bottomBar{
-      position:fixed; left:0; right:0; bottom:0;
-      background:#fff; padding:10px; display:flex; justify-content:center;
-      z-index:999; border-top:1px solid #eee;
-      padding-bottom: calc(10px + env(safe-area-inset-bottom));
-    }
-    .bottomBar button{
-      font-size:22px; padding:22px 22px; width:92%; max-width:520px;
-      border-radius:16px; border:1px solid #bbb; background:#fff;
-      cursor:pointer; font-weight:900;
-    }
-    .bottomBar button:disabled{ opacity:.45; cursor:not-allowed; }
-    .bottomNext{ background:#eaf7ea; border-color:#1f7a1f; }
-  </style>
+  /* Desktop: colonna unica, barra attaccata al contenuto */
+  @media (min-width:700px){
+    .app{min-height:auto;padding:30px 12px;gap:10px}
+    header{padding:0}
+    main{display:contents}
+    #settings,#mainCard{order:1}
+    .bar{order:2;position:static;border-top:0;padding:0}
+    #statsCard{order:3}
+  }
+</style>
 </head>
-
 <body>
-
-  <div class="tabs">
-    <button id="tabTraining" class="tabBtn active">Training</button>
-    <button id="tabQuiz" class="tabBtn">Quiz</button>
-    <button id="tabVerify" class="tabBtn">Verifica</button>
-    <div class="spacer"></div>
-  </div>
-
-  <div class="topLine">
-    <div class="spacer"></div>
-    <label id="statsToggleLabel"><input id="statsToggle" type="checkbox">Attiva statistiche</label>
-  </div>
-
-  <div class="card" id="setupCard">
-    <div class="setupTop">
-      <div class="setupLeft" id="setupRadios"></div>
-      <button id="setupClearBtn" class="btnSmall" style="display:none;">—</button>
+<div class="app">
+  <header>
+    <div class="seg">
+      <button data-mode="training" class="active">Training</button>
+      <button data-mode="quiz">Quiz</button>
+      <button data-mode="verify">Verifica</button>
     </div>
+    <button class="iconBtn" id="settingsBtn" aria-label="Impostazioni">⚙</button>
+  </header>
 
-    <div id="rangeBlock">
-      <div class="rangeGrid">
-        <label class="inline">Min <input id="minY" type="number" value="1700"></label>
-        <label class="inline">Max <input id="maxY" type="number" value="2199"></label>
+  <main>
+    <section class="card" id="settings">
+      <div class="row">
+        <span class="lbl">Anni</span>
+        <input id="minY" type="number" inputmode="numeric" min="1" max="9999">
+        <span class="lbl">–</span>
+        <input id="maxY" type="number" inputmode="numeric" min="1" max="9999">
       </div>
-      <div class="rowToggles">
-        <label class="inline"><input id="mode1900" type="checkbox">1900–2099</label>
-        <label class="inline"><input id="fmtNum" type="checkbox">dd/mm/yyyy</label>
+      <div class="row" id="presets">
+        <button class="chip" data-min="1900" data-max="2099">1900–2099</button>
+        <button class="chip" data-min="1700" data-max="2199">1700–2199</button>
+        <button class="chip" data-min="1583" data-max="2399">1583–2399</button>
       </div>
-    </div>
-  </div>
-
-  <div class="card mainCard" id="mainCard">
-    <div class="date" id="dateOut">—</div>
-
-    <div id="trainingBlock">
-      <div class="answer" id="answerOut"></div>
-      <div class="saveWrap">
-        <button id="saveBtn" class="btnSmall" style="display:none;">Salva</button>
+      <div class="row"><label class="check"><input type="checkbox" id="fmtNum">Data come gg/mm/aaaa</label></div>
+      <div class="row"><label class="check"><input type="checkbox" id="autoNext">Quiz: avanza da solo se corretta</label></div>
+      <div class="row"><label class="check"><input type="checkbox" id="explainOk">Mostra il calcolo anche se corretta</label></div>
+      <div class="row">
+        <span class="lbl">Da ripassare: <span id="reviewN">0</span></span>
+        <button class="small" id="clearReview">Svuota lista</button>
       </div>
-    </div>
+    </section>
 
-    <div id="quizBlock">
-      <div class="quizGrid" id="quizGrid"></div>
-      <div class="quizMsg" id="quizMsg"></div>
-
-      <div class="quizNextWrap" id="quizNextWrap">
-        <button class="quizNextBtn" id="quizNextBtn">Prossima data</button>
-      </div>
-    </div>
-
-    <div id="verifyBlock">
-      <div class="verifyRow">
-        <input id="verifyIn" type="text" inputmode="numeric" pattern="[0-9/]*" placeholder="gg/mm/aaaa">
-        <button id="verifyBtn" class="btnSmall">Verifica</button>
-      </div>
-      <div class="verifyOut" id="verifyOut"></div>
-    </div>
-  </div>
-
-  <!-- Training stats -->
-  <div class="card" id="trainingStatsCard">
-    <div class="statsTopRow">
-      <div class="statsTopLeft">Prove <span id="tNOut">0</span></div>
-      <div class="statsTopMid" id="tTimeTop">—</div>
-      <button id="tResetBtn" class="btnSmall">Reset</button>
-    </div>
-    <div class="statsBox">
-      <div class="statRow"><span>Media</span><strong id="tAvgOut">—</strong></div>
-      <div class="statRow"><span>Mediana</span><strong id="tMedOut">—</strong></div>
-      <div class="statRow"><span>Migliore</span><strong id="tBestOut">—</strong></div>
-      <div class="statRow"><span>Peggiore</span><strong id="tWorstOut">—</strong></div>
-    </div>
-  </div>
-
-  <!-- Quiz session (always in Quiz) -->
-  <div class="card" id="quizSessionCard">
-    <div class="statsBox" style="margin-top:0;">
-      <div class="statRow"><span>Streak</span><strong id="qsStreakOut">0</strong></div>
-      <div class="statRow"><span>Best</span><strong id="qsBestStreakOut">0</strong></div>
-      <div class="statRow"><span>Session</span><strong id="qsSessionOut">0/0</strong></div>
-      <div class="statRow"><span>Errori</span><strong id="qsErrOut">0</strong></div>
-    </div>
-  </div>
-
-  <!-- Quiz stats (only if stats ON) -->
-  <div class="card" id="quizStatsCard">
-    <div class="statsTopRow">
-      <div class="statsTopLeft">&nbsp;</div>
-      <div class="statsTopMid" id="qTimeTop">—</div>
-      <button id="qResetBtn" class="btnSmall">Reset</button>
-    </div>
-
-    <div class="statsBox">
-      <div class="statRow"><span>Entries</span><strong id="qEntriesOut">0</strong></div>
-      <div class="statRow"><span>Errori (log)</span><strong id="qErrLogOut">0</strong></div>
-
-      <div class="statRow"><span>Media</span><strong id="qAvgOut">—</strong></div>
-      <div class="statRow"><span>Mediana</span><strong id="qMedOut">—</strong></div>
-      <div class="statRow"><span>Migliore</span><strong id="qBestOut">—</strong></div>
-      <div class="statRow"><span>Peggiore</span><strong id="qWorstOut">—</strong></div>
-    </div>
-
-    <details class="errDetails" id="qErrDetails">
-      <summary id="qErrSummary">Errori recenti (0)</summary>
-      <div class="errPanel">
-        <div class="errPanelTop">
-          <div style="font-weight:900;">Ultimi 20</div>
-          <button id="qErrClearBtn" class="btnSmall" style="padding:8px 10px;font-size:14px;">Svuota log</button>
+    <section class="card" id="mainCard">
+      <div class="cardTop">
+        <div class="row" id="srcRow" style="gap:6px">
+          <button class="chip" data-src="range">Casuale</button>
+          <button class="chip" data-src="review">Da ripassare (<span class="revCount">0</span>)</button>
         </div>
-        <div class="errList" id="qErrList"></div>
+        <span class="timer" id="timer"></span>
       </div>
-    </details>
-  </div>
 
-  <div class="bottomBar" id="bottomBar">
-    <button id="bottomBtn" disabled>Mostra</button>
+      <div id="viewDate">
+        <div class="date" id="dateOut"></div>
+        <div id="resultOut"></div>
+        <div class="cardActions"><button class="small hidden" id="saveBtn"></button></div>
+      </div>
+
+      <div id="viewVerify" class="hidden" style="margin:auto 0">
+        <input id="verifyIn" type="text" inputmode="numeric" placeholder="gg/mm/aaaa" autocomplete="off">
+        <div id="verifyOut"></div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="statsCard">
+      <div class="statsHead"><span>Sessione</span></div>
+      <div class="statsGrid">
+        <div>Corrette <strong id="sCorr">0/0</strong></div>
+        <div>Streak <strong id="sStreak">0</strong></div>
+        <div>Media <strong id="sAvg">—</strong></div>
+        <div>Best streak <strong id="sBest">0</strong></div>
+      </div>
+      <div class="statsHead"><span>Storico</span><button class="small" id="resetStats">Reset</button></div>
+      <div class="statsGrid">
+        <div>Corrette <strong id="hN">0</strong></div>
+        <div>Precisione <strong id="hAcc">—</strong></div>
+        <div>Media <strong id="hAvg">—</strong></div>
+        <div>Mediana <strong id="hMed">—</strong></div>
+        <div>Ultime 20 <strong id="hLast">—</strong></div>
+        <div>Migliore <strong id="hBest">—</strong></div>
+      </div>
+      <details id="errDetails">
+        <summary>Errori recenti (<span id="errN">0</span>)</summary>
+        <div id="errList"></div>
+      </details>
+    </section>
+  </main>
+
+  <div class="bar" id="bar">
+    <button class="big primary" id="bigBtn"></button>
+    <div id="answers" class="hidden">
+      <div class="grid" id="grid"></div>
+      <button class="skip" id="skipBtn">Salta data</button>
+    </div>
   </div>
+</div>
 
 <script>
-/* ===========================
-   Helpers
-=========================== */
-const giorni=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
-const mesi=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+/* ========== Calendario ========== */
+const G  = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
+const GS = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const mod7 = x => ((x % 7) + 7) % 7;
+const isLeap = y => y%4===0 && (y%100!==0 || y%400===0);
+const dim = (y,m) => [31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+const randInt = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const keyOf = (y,m,d) => `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
 
-function randInt(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
-function isLeap(y){return y%4===0 && (y%100!==0 || y%400===0);}
-function dim(y,m){return [31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m-1];}
-
-// Zeller (Gregorian): 0=Sun..6=Sat
+// Zeller, calendario gregoriano: 0=Dom..6=Sab
 function weekday(y,m,d){
-  if(m<3){m+=12;y--;}
-  const K=y%100;
-  const J=Math.floor(y/100);
-  const h=(d+Math.floor((13*(m+1))/5)+K+Math.floor(K/4)+Math.floor(J/4)+5*J)%7;
-  return [6,0,1,2,3,4,5][h];
+  if(m<3){ m+=12; y--; }
+  const K=y%100, J=Math.floor(y/100);
+  const h=mod7(d+Math.floor(13*(m+1)/5)+K+Math.floor(K/4)+Math.floor(J/4)+5*J);
+  return mod7(h+6);
 }
 
-function fmtDate(d,m,y){ return String(d).padStart(2,"0")+"/"+String(m).padStart(2,"0")+"/"+y; }
-function fmtDateHuman(d,m,y){ return d+" "+mesi[m-1]+" "+y; }
-function fmtSec(x){ return Number.isFinite(x) ? x.toFixed(2) : "—"; }
-function mean(arr){ return arr.length ? arr.reduce((s,v)=>s+v,0)/arr.length : NaN; }
-function median(arr){
-  if(!arr.length) return NaN;
-  const a=[...arr].sort((x,y)=>x-y);
-  const mid=Math.floor(a.length/2);
-  return (a.length%2) ? a[mid] : (a[mid-1]+a[mid])/2;
+// Metodo First Sunday (Goddard): X+Y+Z mod 7 = data della prima domenica del mese
+const CENT=[5,0,2,4];                       // 2000,2100,2200,2300 (ciclo di 400 anni)
+const MONTH=[3,0,0,4,2,6,4,1,5,3,0,5];      // gen..dic; bisestile: gen 4, feb 1
+function fsSteps(y,m,d){
+  const yy=y%100, odd1=yy%2===1, a=odd1?yy+11:yy, h=a/2, odd2=h%2===1, b=odd2?h+11:h, X=b%7;
+  const c=Math.floor(y/100), Y=CENT[c%4];
+  const leap=isLeap(y), Z=MONTH[m-1]+((leap&&m<=2)?1:0);
+  const sum=X+Y+Z, S=mod7(sum), first=S||7, R=mod7(d-S);
+  return {yy,odd1,a,h,odd2,b,X,c,Y,leap,Z,sum,S,first,R};
 }
-function keyOf(y,m,d){ return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
-
-/* ===========================
-   Storage keys
-=========================== */
-const LS_SAVED = "doomsday_saved_v1";
-
-const LS_TRAIN_TIMES = "doomsday_training_times_v2";
-const LS_TRAIN_STATS_ON = "doomsday_training_stats_on_v2";
-
-const LS_QUIZ_TIMES_CORR = "doomsday_quiz_times_correct_v3";
-const LS_QUIZ_ERRORS = "doomsday_quiz_errors_v2";
-const LS_QUIZ_STATS_ON = "doomsday_quiz_stats_on_v2";
-
-// NEW: error log (last 20), only when stats ON, only wrong answers
-const LS_QUIZ_ERROR_LOG = "doomsday_quiz_error_log_v1";
-
-/* ===========================
-   Load / Save utils
-=========================== */
-function loadArr(key){
-  try{
-    const raw=localStorage.getItem(key);
-    const arr=raw?JSON.parse(raw):[];
-    return Array.isArray(arr)?arr:[];
-  }catch(e){ return []; }
-}
-function saveArr(key, arr, cap){
-  try{
-    const out = (cap && arr.length>cap) ? arr.slice(arr.length-cap) : arr;
-    localStorage.setItem(key, JSON.stringify(out));
-  }catch(e){}
-}
-function loadBool(key, def=false){
-  try{
-    const raw=localStorage.getItem(key);
-    if(raw===null) return def;
-    return raw==="1";
-  }catch(e){ return def; }
-}
-function saveBool(key, v){
-  try{ localStorage.setItem(key, v?"1":"0"); }catch(e){}
+function stepsHTML(y,m,d){
+  const s=fsSteps(y,m,d);
+  const yyS=String(s.yy).padStart(2,"0");
+  return `<div class="explain">
+    <div><b>Anno ${yyS}</b>: ${s.odd1?`dispari +11 = ${s.a}`:"pari"} → ÷2 = ${s.h}
+      → ${s.odd2?`dispari +11 = ${s.b}`:"pari"} → mod 7 → <b>X = ${s.X}</b></div>
+    <div><b>Secolo ${s.c}</b> → <b>Y = ${s.Y}</b></div>
+    <div><b>${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)}</b>${(m<=2&&s.leap)?" (bisestile)":""} → <b>Z = ${s.Z}</b></div>
+    <div>${s.X}+${s.Y}+${s.Z} = ${s.sum} ≡ ${s.S} → prima domenica il <b>${s.first}</b></div>
+    <div><b>Risultato</b>: ${d} − ${s.S} = ${d-s.S} ≡ ${s.R} → <b>${G[s.R]}</b></div>
+  </div>`;
 }
 
-function loadSaved(){
-  try{
-    const raw=localStorage.getItem(LS_SAVED);
-    const arr=raw?JSON.parse(raw):[];
-    return Array.isArray(arr)?arr:[];
-  }catch(e){ return []; }
-}
-function saveSaved(arr){
-  try{ localStorage.setItem(LS_SAVED, JSON.stringify(arr)); }catch(e){}
-}
+/* ========== Storage ========== */
+const LS = {
+  settings:"dd_settings_v2", review:"dd_review_v2",
+  times:"doomsday_quiz_times_correct_v3", log:"doomsday_quiz_error_log_v1", wrongTot:"dd_wrong_total_v2"
+};
+function load(k,def){ try{ const r=localStorage.getItem(k); return r===null?def:JSON.parse(r); }catch(e){ return def; } }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 
-function loadErrMap(){
-  try{
-    const raw=localStorage.getItem(LS_QUIZ_ERRORS);
-    const parsed=raw?JSON.parse(raw):null;
-    if(!parsed || typeof parsed!=="object" || Array.isArray(parsed)) return {};
-    const map={};
-    for(const [k,v] of Object.entries(parsed)){
-      if(!v || typeof v!=="object") continue;
-      const y=Number(v.y), m=Number(v.m), d=Number(v.d);
-      if(!Number.isFinite(y)||!Number.isFinite(m)||!Number.isFinite(d)) continue;
-      map[k]={
-        y,m,d,
-        wrongCount: Number.isFinite(v.wrongCount)?v.wrongCount:1,
-        okStreak: Number.isFinite(v.okStreak)?v.okStreak:0
-      };
-    }
-    return map;
-  }catch(e){ return {}; }
-}
-function saveErrMap(map){
-  try{ localStorage.setItem(LS_QUIZ_ERRORS, JSON.stringify(map)); }catch(e){}
+// Lista unica "da ripassare": migra salvate (v1) + errori quiz (v2) della versione precedente
+function loadReview(){
+  let r=load(LS.review,null);
+  if(r && typeof r==="object" && !Array.isArray(r)) return r;
+  r={};
+  const add=(y,m,d)=>{ y=+y;m=+m;d=+d; if(y&&m&&d) r[keyOf(y,m,d)]={y,m,d,ok:0}; };
+  const oldSaved=load("doomsday_saved_v1",[]);
+  if(Array.isArray(oldSaved)) oldSaved.forEach(x=>x&&add(x.y,x.m,x.d));
+  const oldErr=load("doomsday_quiz_errors_v2",{});
+  if(oldErr && typeof oldErr==="object") Object.values(oldErr).forEach(x=>x&&add(x.y,x.m,x.d));
+  save(LS.review,r);
+  return r;
 }
 
-function loadErrorLog(){
-  try{
-    const raw=localStorage.getItem(LS_QUIZ_ERROR_LOG);
-    const arr=raw?JSON.parse(raw):[];
-    if(!Array.isArray(arr)) return [];
-    return arr.filter(x => x && typeof x==="object");
-  }catch(e){ return []; }
+const settings=Object.assign({min:1900,max:2099,fmtNum:false,autoNext:true,explainOk:false,src:"range"},
+  load(LS.settings,{}));
+let review=loadReview();
+let times=(load(LS.times,[])||[]).filter(Number.isFinite);
+let errLog=(load(LS.log,[])||[]).filter(x=>x&&typeof x==="object");
+let wrongTot=Number(load(LS.wrongTot,errLog.length))||0;
+
+/* ========== Stato ========== */
+let mode="training";
+let state="idle";       // training: shown|revealed  · quiz: idle|asking|answered
+let cur=null, lastKey=null;
+let tStart=null, tick=null, advanceTimer=null;
+const sess={n:0,ok:0,streak:0,best:0,times:[]};
+
+/* ========== DOM ========== */
+const $=id=>document.getElementById(id);
+const el={
+  settings:$("settings"), settingsBtn:$("settingsBtn"), minY:$("minY"), maxY:$("maxY"),
+  fmtNum:$("fmtNum"), autoNext:$("autoNext"), explainOk:$("explainOk"), reviewN:$("reviewN"),
+  mainCard:$("mainCard"), srcRow:$("srcRow"), timer:$("timer"), viewDate:$("viewDate"),
+  dateOut:$("dateOut"), resultOut:$("resultOut"), saveBtn:$("saveBtn"),
+  viewVerify:$("viewVerify"), verifyIn:$("verifyIn"), verifyOut:$("verifyOut"),
+  statsCard:$("statsCard"), bigBtn:$("bigBtn"), answers:$("answers"), grid:$("grid"), skipBtn:$("skipBtn")
+};
+
+/* ========== Utility ========== */
+const fmtS=x=>Number.isFinite(x)?x.toFixed(2):"—";
+const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+function median(a){ if(!a.length) return NaN; const s=[...a].sort((x,y)=>x-y),h=s.length>>1; return s.length%2?s[h]:(s[h-1]+s[h])/2; }
+const fmtDate=(y,m,d)=>settings.fmtNum
+  ? `${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}/${y}`
+  : `${d} ${MESI[m-1]} ${y}`;
+const saveSettings=()=>save(LS.settings,settings);
+const reviewCount=()=>Object.keys(review).length;
+
+function stopTimer(){ clearInterval(tick); tick=null; tStart=null; }
+function startTimer(){
+  stopTimer(); tStart=performance.now(); el.timer.textContent="0.00 s";
+  tick=setInterval(()=>{ el.timer.textContent=fmtS((performance.now()-tStart)/1000)+" s"; },100);
 }
-function saveErrorLog(arr){
-  try{ localStorage.setItem(LS_QUIZ_ERROR_LOG, JSON.stringify(arr)); }catch(e){}
+function clearAdvance(){ clearTimeout(advanceTimer); advanceTimer=null; }
+
+/* ========== Scelta date ========== */
+function pickRange(){
+  const y=randInt(settings.min,settings.max);
+  let doy=randInt(1,isLeap(y)?366:365), m=1;
+  while(doy>dim(y,m)){ doy-=dim(y,m); m++; }
+  return {y,m,d:doy};
 }
-
-/* ===========================
-   DOM
-=========================== */
-const tabTraining=document.getElementById("tabTraining");
-const tabQuiz=document.getElementById("tabQuiz");
-const tabVerify=document.getElementById("tabVerify");
-
-const statsToggle=document.getElementById("statsToggle");
-const statsToggleLabel=document.getElementById("statsToggleLabel");
-
-const setupRadios=document.getElementById("setupRadios");
-const setupClearBtn=document.getElementById("setupClearBtn");
-
-const minY=document.getElementById("minY");
-const maxY=document.getElementById("maxY");
-const mode1900=document.getElementById("mode1900");
-const fmtNum=document.getElementById("fmtNum");
-
-const mainCard=document.getElementById("mainCard");
-const dateOut=document.getElementById("dateOut");
-
-const trainingBlock=document.getElementById("trainingBlock");
-const answerOut=document.getElementById("answerOut");
-const saveBtn=document.getElementById("saveBtn");
-
-const quizBlock=document.getElementById("quizBlock");
-const quizGrid=document.getElementById("quizGrid");
-const quizMsg=document.getElementById("quizMsg");
-const quizNextWrap=document.getElementById("quizNextWrap");
-const quizNextBtn=document.getElementById("quizNextBtn");
-
-const verifyBlock=document.getElementById("verifyBlock");
-const verifyIn=document.getElementById("verifyIn");
-const verifyBtn=document.getElementById("verifyBtn");
-const verifyOut=document.getElementById("verifyOut");
-
-const trainingStatsCard=document.getElementById("trainingStatsCard");
-const tNOut=document.getElementById("tNOut");
-const tTimeTop=document.getElementById("tTimeTop");
-const tAvgOut=document.getElementById("tAvgOut");
-const tMedOut=document.getElementById("tMedOut");
-const tBestOut=document.getElementById("tBestOut");
-const tWorstOut=document.getElementById("tWorstOut");
-const tResetBtn=document.getElementById("tResetBtn");
-
-const quizSessionCard=document.getElementById("quizSessionCard");
-const qsStreakOut=document.getElementById("qsStreakOut");
-const qsBestStreakOut=document.getElementById("qsBestStreakOut");
-const qsSessionOut=document.getElementById("qsSessionOut");
-const qsErrOut=document.getElementById("qsErrOut");
-
-const quizStatsCard=document.getElementById("quizStatsCard");
-const qTimeTop=document.getElementById("qTimeTop");
-const qEntriesOut=document.getElementById("qEntriesOut");
-const qErrLogOut=document.getElementById("qErrLogOut");
-const qAvgOut=document.getElementById("qAvgOut");
-const qMedOut=document.getElementById("qMedOut");
-const qBestOut=document.getElementById("qBestOut");
-const qWorstOut=document.getElementById("qWorstOut");
-const qResetBtn=document.getElementById("qResetBtn");
-
-const qErrDetails=document.getElementById("qErrDetails");
-const qErrSummary=document.getElementById("qErrSummary");
-const qErrClearBtn=document.getElementById("qErrClearBtn");
-const qErrList=document.getElementById("qErrList");
-
-const bottomBar=document.getElementById("bottomBar");
-const bottomBtn=document.getElementById("bottomBtn");
-
-/* ===========================
-   State
-=========================== */
-let mode = "training";      // training | quiz | verify
-let cur = null;
-
-let revealed = false;       // training only
-let quizLocked = false;     // quiz answered
-let quizReady = false;      // quiz: stats ON => waiting for user to start
-
-let saved = loadSaved();
-
-// Training stats
-let tTimes = loadArr(LS_TRAIN_TIMES).filter(Number.isFinite);
-let tStatsOn = loadBool(LS_TRAIN_STATS_ON, false);
-let tPendingStart = false;
-
-// Quiz session volatile (reset at refresh)
-let qsAttempts = 0;
-let qsCorrect = 0;
-let qsErrors = 0;
-let qsStreak = 0;
-let qsBestStreak = 0;
-
-// Quiz persistent stats
-let qStatsOn = loadBool(LS_QUIZ_STATS_ON, false);
-let qPendingStart = false;
-let qTimesCorrect = loadArr(LS_QUIZ_TIMES_CORR).filter(Number.isFinite);
-let qErrMap = loadErrMap();
-let qErrLog = loadErrorLog(); // newest last
-let lastErrKey = null;
-
-// Timer
-let tStart = null;
-let timerInterval = null;
-
-/* ===========================
-   Timer helpers
-=========================== */
-function stopLiveTimer(){
-  if(timerInterval) clearInterval(timerInterval);
-  timerInterval = null;
+function pickReview(){
+  const keys=Object.keys(review);
+  if(!keys.length) return null;
+  let k=keys[randInt(0,keys.length-1)];
+  if(keys.length>1) while(k===lastKey) k=keys[randInt(0,keys.length-1)];
+  const r=review[k]; return {y:r.y,m:r.m,d:r.d};
 }
-function startLiveTimer(targetEl){
-  stopLiveTimer();
-  timerInterval = setInterval(()=>{
-    if(!tStart) return;
-    const s = (performance.now()-tStart)/1000;
-    targetEl.textContent = fmtSec(s) + " s";
-  }, 100);
+function pick(){
+  let p=null;
+  if(settings.src==="review") p=pickReview();
+  if(!p){ if(settings.src==="review"){ settings.src="range"; saveSettings(); } p=pickRange(); }
+  lastKey=keyOf(p.y,p.m,p.d);
+  return p;
 }
 
-/* ===========================
-   UI helpers
-=========================== */
-function clearResultColor(){
-  mainCard.classList.remove("mainOk","mainBad");
-}
-
-function refreshSessionUI(){
-  if(mode !== "quiz"){
-    quizSessionCard.style.display = "none";
-    return;
-  }
-  quizSessionCard.style.display = "block";
-  qsStreakOut.textContent = qsStreak;
-  qsBestStreakOut.textContent = qsBestStreak;
-  qsSessionOut.textContent = `${qsCorrect}/${qsAttempts}`;
-  qsErrOut.textContent = qsErrors;
-}
-
-function updateTrainingStatsUI(){
-  if(!(mode==="training" && tStatsOn)){
-    trainingStatsCard.style.display = "none";
-    return;
-  }
-  trainingStatsCard.style.display = "block";
-
-  const n=tTimes.length;
-  tNOut.textContent = n;
-
-  tAvgOut.textContent = fmtSec(mean(tTimes));
-  tMedOut.textContent = fmtSec(median(tTimes));
-  tBestOut.textContent = n ? fmtSec(Math.min(...tTimes)) : "—";
-  tWorstOut.textContent = n ? fmtSec(Math.max(...tTimes)) : "—";
-
-  if(!tStart){
-    const last = n ? tTimes[n-1] : NaN;
-    tTimeTop.textContent = n ? (fmtSec(last)+" s") : "—";
-  }
-}
-
-function renderErrorLogUI(){
-  if(!(mode==="quiz" && qStatsOn)){
-    return;
-  }
-  const n = qErrLog.length;
-  qErrSummary.textContent = `Errori recenti (${n})`;
-  qErrList.innerHTML = "";
-
-  // show newest first
-  const slice = qErrLog.slice().reverse().slice(0,20);
-  if(!slice.length){
-    const div=document.createElement("div");
-    div.textContent = "Nessun errore registrato.";
-    div.style.opacity = "0.7";
-    qErrList.appendChild(div);
-    return;
-  }
-
-  for(const e of slice){
-    const d = fmtDate(e.d, e.m, e.y);
-    const you = giorni[e.chosen];
-    const corr = giorni[e.correct];
-
-    const row=document.createElement("div");
-    row.className="errItem";
-
-    const left=document.createElement("div");
-    left.className="errLeft";
-    left.textContent = `${d} — ${you} → ${corr}`;
-
-    const right=document.createElement("div");
-    right.className="errRight";
-    right.textContent = `${fmtSec(e.t)} s`;
-
-    row.appendChild(left);
-    row.appendChild(right);
-    qErrList.appendChild(row);
-  }
-}
-
-function updateQuizStatsUI(){
-  if(!(mode==="quiz" && qStatsOn)){
-    quizStatsCard.style.display = "none";
-    return;
-  }
-  quizStatsCard.style.display = "block";
-
-  const entries = qTimesCorrect.length;
-  qEntriesOut.textContent = entries;
-
-  const errLogN = Object.keys(qErrMap).length;
-  qErrLogOut.textContent = errLogN;
-
-  qAvgOut.textContent = fmtSec(mean(qTimesCorrect));
-  qMedOut.textContent = fmtSec(median(qTimesCorrect));
-  qBestOut.textContent = entries ? fmtSec(Math.min(...qTimesCorrect)) : "—";
-  qWorstOut.textContent = entries ? fmtSec(Math.max(...qTimesCorrect)) : "—";
-
-  if(!tStart){
-    const last = entries ? qTimesCorrect[entries-1] : NaN;
-    qTimeTop.textContent = entries ? (fmtSec(last)+" s") : "—";
-  }
-
-  renderErrorLogUI();
-}
-
-function isSavedDate(y,m,d){
-  const k=keyOf(y,m,d);
-  return saved.some(x=>keyOf(x.y,x.m,x.d)===k);
-}
-
-/* ===========================
-   Setup / pickers
-=========================== */
-function refreshCounts(){
-  const sc = document.getElementById("savedCount");
-  if(sc) sc.textContent = saved.length;
-
-  const ec = document.getElementById("errCount");
-  if(ec) ec.textContent = Object.keys(qErrMap).length;
-
-  if(mode==="training"){
-    setupClearBtn.style.display = (getTrainingSrc()==="saved" && saved.length>0) ? "inline-block" : "none";
-  }
-  if(mode==="quiz"){
-    setupClearBtn.style.display = (getQuizSrc()==="errors" && Object.keys(qErrMap).length>0) ? "inline-block" : "none";
-  }
-}
-
-function buildSetupRadios(){
-  setupRadios.innerHTML = "";
-  setupClearBtn.style.display = "none";
-  setupClearBtn.textContent = "—";
-
-  const mkRadio = (name, value, text, countSpanId=null) => {
-    const lab = document.createElement("label");
-    lab.className = "inline";
-    const inp = document.createElement("input");
-    inp.type="radio";
-    inp.name=name;
-    inp.value=value;
-    lab.appendChild(inp);
-
-    const t = document.createElement("span");
-    t.textContent = text;
-    lab.appendChild(t);
-
-    if(countSpanId){
-      const sp = document.createElement("span");
-      sp.id = countSpanId;
-      sp.textContent = "0";
-      lab.appendChild(document.createTextNode(" ("));
-      lab.appendChild(sp);
-      lab.appendChild(document.createTextNode(")"));
-    }
-    return {lab, inp};
-  };
-
-  if(mode === "training"){
-    const r1 = mkRadio("srcMode","range","Range");
-    const r2 = mkRadio("srcMode","saved","Salvate", "savedCount");
-    r1.inp.checked = true;
-
-    setupRadios.appendChild(r1.lab);
-    setupRadios.appendChild(r2.lab);
-
-    setupClearBtn.textContent = "Svuota salvate";
-    setupClearBtn.onclick = clearSaved;
-  }
-
-  if(mode === "quiz"){
-    const r1 = mkRadio("quizSrc","range","Range");
-    const r2 = mkRadio("quizSrc","errors","Errori", "errCount");
-    r1.inp.checked = true;
-
-    setupRadios.appendChild(r1.lab);
-    setupRadios.appendChild(r2.lab);
-
-    setupClearBtn.textContent = "Svuota errori";
-    setupClearBtn.onclick = clearErrors;
-  }
-
-  if(mode === "verify"){
-    setupRadios.innerHTML = "";
-    setupClearBtn.style.display = "none";
-  }
-
-  [...setupRadios.querySelectorAll("input[type=radio]")].forEach(inp=>{
-    inp.addEventListener("change", ()=>{
-      refreshCounts();
-
-      // In quiz ready-state (stats ON), non generiamo date automaticamente.
-      if(mode==="quiz" && qStatsOn && quizReady){
-        setBottom();
-        return;
-      }
-      if(mode!=="verify") newDate();
-    });
+/* ========== Render ========== */
+function renderCounts(){
+  const n=reviewCount();
+  el.reviewN.textContent=n;
+  document.querySelectorAll(".revCount").forEach(s=>s.textContent=n);
+  el.srcRow.querySelectorAll(".chip").forEach(c=>{
+    c.classList.toggle("active",c.dataset.src===settings.src);
+    if(c.dataset.src==="review") c.disabled=(n===0);
   });
-
-  refreshCounts();
 }
 
-function getTrainingSrc(){
-  const sel = document.querySelector('input[name="srcMode"]:checked');
-  return sel ? sel.value : "range";
-}
-function getQuizSrc(){
-  const sel = document.querySelector('input[name="quizSrc"]:checked');
-  return sel ? sel.value : "range";
+function renderStats(){
+  if(mode!=="quiz"){ el.statsCard.classList.add("hidden"); return; }
+  el.statsCard.classList.remove("hidden");
+  $("sCorr").textContent=`${sess.ok}/${sess.n}`;
+  $("sStreak").textContent=sess.streak;
+  $("sBest").textContent=sess.best;
+  $("sAvg").textContent=fmtS(mean(sess.times));
+  $("hN").textContent=times.length;
+  const tot=times.length+wrongTot;
+  $("hAcc").textContent=tot?Math.round(100*times.length/tot)+"%":"—";
+  $("hAvg").textContent=fmtS(mean(times));
+  $("hMed").textContent=fmtS(median(times));
+  $("hLast").textContent=fmtS(mean(times.slice(-20)));
+  $("hBest").textContent=times.length?fmtS(Math.min(...times)):"—";
+  $("errN").textContent=errLog.length;
+  const list=$("errList"); list.innerHTML="";
+  if(!errLog.length){ list.innerHTML=`<div class="errItem" style="color:var(--muted)">Nessun errore.</div>`; return; }
+  errLog.slice().reverse().forEach(e=>{
+    const row=document.createElement("div"); row.className="errItem";
+    row.innerHTML=`<span>${String(e.d).padStart(2,"0")}/${String(e.m).padStart(2,"0")}/${e.y} · ${GS[e.chosen]} → <b>${GS[e.correct]}</b></span><span>${fmtS(e.t)} s</span>`;
+    list.appendChild(row);
+  });
 }
 
-function applyMode1900(){
-  if(mode1900.checked){
-    minY.value=1900;
-    maxY.value=2099;
+function renderBar(){
+  const big=el.bigBtn, ans=el.answers;
+  big.classList.remove("hidden"); ans.classList.add("hidden"); $("bar").classList.remove("hidden");
+  if(mode==="verify"){ $("bar").classList.add("hidden"); return; }
+  if(mode==="training"){
+    big.textContent = state==="revealed" ? "Nuova data" : "Mostra";
+    big.classList.toggle("primary", state!=="revealed");
+    return;
   }
+  // quiz
+  if(state==="idle"){ big.textContent="Inizia"; big.classList.add("primary"); return; }
+  if(state==="asking"){ big.classList.add("hidden"); ans.classList.remove("hidden"); return; }
+  big.textContent="Avanti"; big.classList.add("primary");
 }
 
-function pickFromRange(){
-  applyMode1900();
-  const min=Number(minY.value), max=Number(maxY.value);
-  if(!Number.isFinite(min)||!Number.isFinite(max)||min>max){
-    alert("Intervallo anni non valido.");
-    return null;
+function setCardColor(c){ el.mainCard.classList.remove("ok","bad"); if(c) el.mainCard.classList.add(c); }
+
+function showDate(){
+  el.dateOut.classList.remove("idle");
+  el.dateOut.textContent=fmtDate(cur.y,cur.m,cur.d);
+}
+
+function renderSaveBtn(){
+  const inList=!!review[keyOf(cur.y,cur.m,cur.d)];
+  el.saveBtn.textContent=inList?"Togli da ripassare":"Aggiungi a ripassare";
+  el.saveBtn.classList.remove("hidden");
+}
+
+/* ========== Flussi ========== */
+function nextDate(){
+  clearAdvance(); setCardColor(null);
+  cur=pick();
+  el.resultOut.innerHTML=""; el.saveBtn.classList.add("hidden");
+  showDate(); renderCounts();
+  if(mode==="training"){ state="shown"; el.timer.textContent=""; }
+  if(mode==="quiz"){ state="asking"; startTimer(); }
+  renderBar(); renderStats();
+}
+
+function reveal(){
+  state="revealed";
+  const w=weekday(cur.y,cur.m,cur.d);
+  el.resultOut.innerHTML=`<div class="answer">${G[w]}</div>`+
+    (isLeap(cur.y)?`<div class="leap">bisestile</div>`:"")+stepsHTML(cur.y,cur.m,cur.d);
+  renderSaveBtn(); renderBar();
+}
+
+function answer(i){
+  if(mode!=="quiz"||state!=="asking") return;
+  const t=tStart?(performance.now()-tStart)/1000:NaN;
+  stopTimer(); el.timer.textContent=fmtS(t)+" s";
+  const w=weekday(cur.y,cur.m,cur.d), ok=(i===w), k=keyOf(cur.y,cur.m,cur.d);
+
+  sess.n++;
+  if(ok){
+    sess.ok++; sess.streak++; sess.best=Math.max(sess.best,sess.streak); sess.times.push(t);
+    times.push(t); if(times.length>5000) times=times.slice(-5000); save(LS.times,times);
+    if(review[k]){ review[k].ok=(review[k].ok||0)+1; if(review[k].ok>=2) delete review[k]; save(LS.review,review); }
+  }else{
+    sess.streak=0;
+    wrongTot++; save(LS.wrongTot,wrongTot);
+    review[k]={y:cur.y,m:cur.m,d:cur.d,ok:0}; save(LS.review,review);
+    errLog.push({ts:Date.now(),y:cur.y,m:cur.m,d:cur.d,chosen:i,correct:w,t});
+    if(errLog.length>20) errLog=errLog.slice(-20); save(LS.log,errLog);
   }
-  const y=randInt(min,max);
-  const m=randInt(1,12);
-  const d=randInt(1,dim(y,m));
+
+  setCardColor(ok?"ok":"bad");
+  state="answered";
+  const showSteps=!ok||settings.explainOk;
+  el.resultOut.innerHTML=`<div class="answer">${ok?"Corretto":"Errato"} · ${G[w]}</div>`+
+    (!ok?`<div class="leap">hai risposto ${G[i]}</div>`:"")+
+    (isLeap(cur.y)?`<div class="leap">bisestile</div>`:"")+
+    (showSteps?stepsHTML(cur.y,cur.m,cur.d):"");
+  renderCounts(); renderStats(); renderBar();
+  if(ok && settings.autoNext && !settings.explainOk) advanceTimer=setTimeout(nextDate,700);
+}
+
+function toIdle(){
+  clearAdvance(); stopTimer(); setCardColor(null);
+  state="idle"; cur=null;
+  el.timer.textContent=""; el.resultOut.innerHTML=""; el.saveBtn.classList.add("hidden");
+  el.dateOut.classList.add("idle");
+  el.dateOut.textContent="Il timer parte quando appare la data";
+  renderCounts(); renderBar(); renderStats();
+}
+
+function setMode(m){
+  mode=m;
+  document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));
+  clearAdvance(); stopTimer(); setCardColor(null);
+  el.timer.textContent="";
+  const isV=(m==="verify");
+  el.viewDate.classList.toggle("hidden",isV);
+  el.viewVerify.classList.toggle("hidden",!isV);
+  el.srcRow.classList.toggle("hidden",isV);
+  if(isV){ el.verifyOut.innerHTML=""; renderBar(); renderStats(); setTimeout(()=>el.verifyIn.focus(),0); return; }
+  if(m==="quiz") toIdle(); else nextDate();
+}
+
+function bigAction(){
+  if(mode==="training"){ state==="revealed"?nextDate():reveal(); return; }
+  if(mode==="quiz" && state!=="asking") nextDate();
+}
+
+/* ========== Verifica ========== */
+function parseDate(s){
+  const d8=(s||"").replace(/\D/g,"");
+  if(d8.length!==8) return null;
+  const d=+d8.slice(0,2), m=+d8.slice(2,4), y=+d8.slice(4);
+  if(y<1||m<1||m>12||d<1||d>dim(y,m)) return null;
   return {y,m,d};
 }
-
-function pickFromSaved(){
-  if(saved.length===0) return null;
-  return saved[randInt(0, saved.length-1)];
-}
-
-function pickFromErrors(){
-  const keys = Object.keys(qErrMap);
-  if(!keys.length) return null;
-
-  let k = keys[randInt(0, keys.length-1)];
-  if(keys.length>1 && k===lastErrKey){
-    const alt = keys.find(x=>x!==lastErrKey);
-    if(alt) k = alt;
-  }
-  lastErrKey = k;
-  const e = qErrMap[k];
-  return {y:e.y,m:e.m,d:e.d, _errKey:k};
-}
-
-/* ===========================
-   Bottom button
-=========================== */
-function setBottom(){
-  if(mode==="verify"){
-    bottomBar.style.display = "none";
-    return;
-  }
-
-  bottomBar.style.display = "flex";
-
-  if(mode==="training"){
-    bottomBtn.disabled = !cur;
-    bottomBtn.textContent = cur ? (revealed ? "Nuova data" : "Mostra") : "—";
-    bottomBtn.className = (cur && revealed) ? "bottomNext" : "";
-    return;
-  }
-
-  if(mode==="quiz"){
-    // Quiz ready-state: allow Skip to start
-    if(qStatsOn && quizReady){
-      bottomBtn.disabled = false;
-      bottomBtn.textContent = "Skip";
-      bottomBtn.className = "";
-      return;
-    }
-
-    // Normal quiz: show skip only before answer; hide after answer
-    if(!cur){
-      bottomBtn.disabled = true;
-      bottomBtn.textContent = "—";
-      bottomBtn.className = "";
-      return;
-    }
-
-    if(quizLocked){
-      bottomBar.style.display = "none";
-      return;
-    }
-
-    bottomBtn.disabled = false;
-    bottomBtn.textContent = "Skip";
-    bottomBtn.className = "";
-  }
-}
-
-function bottomAction(){
-  if(mode==="training"){
-    if(!cur) return;
-    if(!revealed) revealTraining();
-    else newDate();
-    return;
-  }
-
-  if(mode==="quiz"){
-    // ready-state start OR regular skip
-    if(qStatsOn && quizReady){
-      startQuizSessionNow();
-      return;
-    }
-    if(!cur) return;
-    newDate();
-  }
-}
-
-/* ===========================
-   Mode switch
-=========================== */
-function setMode(newMode){
-  mode = newMode;
-
-  tabTraining.classList.toggle("active", mode==="training");
-  tabQuiz.classList.toggle("active", mode==="quiz");
-  tabVerify.classList.toggle("active", mode==="verify");
-
-  trainingBlock.style.display = (mode==="training") ? "block" : "none";
-  quizBlock.style.display = (mode==="quiz") ? "block" : "none";
-  verifyBlock.style.display = (mode==="verify") ? "block" : "none";
-
-  statsToggleLabel.style.display = (mode==="verify") ? "none" : "flex";
-  document.getElementById("setupCard").style.display = (mode==="verify") ? "none" : "block";
-  dateOut.classList.toggle("dateHidden", mode==="verify");
-
-  clearResultColor();
-  quizMsg.textContent = "";
-  answerOut.textContent = "";
-  verifyOut.textContent = "";
-  saveBtn.style.display = "none";
-
-  quizGrid.style.display = "grid";
-  quizNextWrap.style.display = "none";
-
-  revealed = false;
-  quizLocked = false;
-
-  stopLiveTimer();
-  tStart = null;
-
-  if(mode==="training") statsToggle.checked = tStatsOn;
-  if(mode==="quiz") statsToggle.checked = qStatsOn;
-
-  buildSetupRadios();
-
-  refreshSessionUI();
-  updateTrainingStatsUI();
-  updateQuizStatsUI();
-
-  if(mode==="verify"){
-    cur = null;
-    quizReady = false;
-    verifyIn.value = "";
-    verifyOut.textContent = "";
-    setBottom();
-    setTimeout(()=>verifyIn.focus(), 0);
-    return;
-  }
-
-  // QUIZ: se stats ON => READY (no data, no timer)
-  if(mode==="quiz" && qStatsOn){
-    setQuizReady();
-    return;
-  }
-
-  quizReady = false;
-  newDate();
-}
-
-/* ===========================
-   Quiz ready-state
-=========================== */
-function setQuizButtonsEnabled(on){
-  [...quizGrid.querySelectorAll("button")].forEach(b=>b.disabled=!on);
-}
-
-function setQuizReady(){
-  quizReady = true;
-  cur = null;
-  quizLocked = false;
-
-  clearResultColor();
-  quizMsg.textContent = "";
-  quizNextWrap.style.display = "none";
-  quizGrid.style.display = "grid";
-  setQuizButtonsEnabled(false);
-
-  // placeholder in date box
-  dateOut.textContent = "Pronto";
-
-  // timer display: show last stored value or —
-  stopLiveTimer();
-  tStart = null;
-  updateQuizStatsUI();
-  setBottom();
-}
-
-function startQuizSessionNow(){
-  // called by bottom Skip when ready
-  quizReady = false;
-  newDate(); // starts timer since qStatsOn and qPendingStart governs start; we'll force pending false+start here
-}
-
-/* ===========================
-   Training logic
-=========================== */
-function revealTraining(){
-  if(!cur) return;
-
-  if(tStatsOn && tStart){
-    const elapsed = (performance.now()-tStart)/1000;
-    tTimes.push(elapsed);
-    saveArr(LS_TRAIN_TIMES, tTimes, 5000);
-    tStart=null;
-    stopLiveTimer();
-    updateTrainingStatsUI();
-  }
-
-  const w = weekday(cur.y,cur.m,cur.d);
-  const leap = isLeap(cur.y);
-  answerOut.innerHTML = giorni[w] + (leap ? `<div class="leapNote">bisestile</div>` : "");
-
-  revealed = true;
-  setBottom();
-
-  const already = isSavedDate(cur.y,cur.m,cur.d);
-  saveBtn.textContent = already ? "Rimuovi" : "Salva";
-  saveBtn.style.display = "inline-block";
-}
-
-function toggleSave(){
-  if(!cur) return;
-  const k = keyOf(cur.y,cur.m,cur.d);
-  const already = isSavedDate(cur.y,cur.m,cur.d);
-  if(already){
-    saved = saved.filter(x => keyOf(x.y,x.m,x.d)!==k);
-  }else{
-    saved.push({y:cur.y,m:cur.m,d:cur.d});
-  }
-  saveSaved(saved);
-  refreshCounts();
-  if(mode==="training" && revealed){
-    saveBtn.textContent = already ? "Salva" : "Rimuovi";
-  }
-}
-
-function clearSaved(){
-  if(saved.length===0) return;
-  if(!confirm("Svuotare tutte le salvate?")) return;
-  saved = [];
-  saveSaved(saved);
-  refreshCounts();
-  if(mode==="training" && getTrainingSrc()==="saved"){
-    newDate();
-  }
-}
-
-/* ===========================
-   Quiz buttons + error handling
-=========================== */
-function buildQuizButtons(){
-  quizGrid.innerHTML = "";
-
-  const makeBtn = (idx, cls="") => {
-    const b=document.createElement("button");
-    b.className = "quizBtn " + cls;
-    b.textContent = giorni[idx];
-    b.addEventListener("click", ()=>quizAnswer(idx));
-    return b;
-  };
-
-  quizGrid.appendChild(makeBtn(0, "dom"));
-  quizGrid.appendChild(makeBtn(1));
-  quizGrid.appendChild(makeBtn(2));
-  quizGrid.appendChild(makeBtn(3));
-  quizGrid.appendChild(makeBtn(4));
-  quizGrid.appendChild(makeBtn(5));
-  quizGrid.appendChild(makeBtn(6));
-}
-
-function clearErrors(){
-  const n = Object.keys(qErrMap).length;
-  if(!n) return;
-  if(!confirm("Svuotare tutti gli errori?")) return;
-  qErrMap = {};
-  saveErrMap(qErrMap);
-  refreshCounts();
-  if(mode==="quiz" && getQuizSrc()==="errors"){
-    const r = document.querySelector('input[name="quizSrc"][value="range"]');
-    if(r) r.checked = true;
-    buildSetupRadios();
-  }
-  // in ready-state non generiamo date; altrimenti sì
-  if(!(mode==="quiz" && qStatsOn && quizReady)) newDate();
-}
-
-function resetQuizStats(){
-  // Reset SOLO stats persistenti (non tocca streak/sessione)
-  if(!confirm("Reset statistiche quiz? (tempi + errori log + errori recenti)")) return;
-
-  qTimesCorrect = [];
-  saveArr(LS_QUIZ_TIMES_CORR, qTimesCorrect, 5000);
-
-  qErrMap = {};
-  saveErrMap(qErrMap);
-
-  qErrLog = [];
-  saveErrorLog(qErrLog);
-
-  refreshCounts();
-
-  // timer: stop e riparti solo alla prossima azione
-  stopLiveTimer();
-  tStart = null;
-  qPendingStart = true;
-
-  updateQuizStatsUI();
-  setBottom();
-}
-
-function pushErrorLogEntry(entry){
-  // keep last 20
-  qErrLog.push(entry);
-  if(qErrLog.length > 20) qErrLog = qErrLog.slice(qErrLog.length - 20);
-  saveErrorLog(qErrLog);
-}
-
-function updateErrorMapAfterAnswer(ok){
-  // errori persistenti SOLO con stats ON
-  if(!qStatsOn) return;
-
-  const k = keyOf(cur.y,cur.m,cur.d);
-  const ex = qErrMap[k];
-
-  if(ok){
-    if(ex){
-      ex.okStreak = (ex.okStreak||0) + 1;
-      if(ex.okStreak >= 2){
-        delete qErrMap[k];
-      }else{
-        qErrMap[k] = ex;
-      }
-      saveErrMap(qErrMap);
-    }
-    return;
-  }
-
-  const e = ex ? ex : {y:cur.y,m:cur.m,d:cur.d, wrongCount:0, okStreak:0};
-  e.wrongCount = (e.wrongCount||0) + 1;
-  e.okStreak = 0;
-  qErrMap[k]=e;
-  saveErrMap(qErrMap);
-}
-
-function quizAnswer(chosenIdx){
-  if(!cur || quizLocked) return;
-
-  const correctIdx = weekday(cur.y,cur.m,cur.d);
-  const ok = (chosenIdx === correctIdx);
-
-  // session always
-  qsAttempts += 1;
-  if(ok){
-    qsCorrect += 1;
-    qsStreak += 1;
-    if(qsStreak > qsBestStreak) qsBestStreak = qsStreak;
-  }else{
-    qsErrors += 1;
-    qsStreak = 0;
-  }
-  refreshSessionUI();
-
-  // elapsed time (if timer running)
-  let elapsed = null;
-  if(tStart) elapsed = (performance.now()-tStart)/1000;
-
-  // persistent stats: correct-only times (stats ON only)
-  if(qStatsOn && ok && Number.isFinite(elapsed)){
-    qTimesCorrect.push(elapsed);
-    saveArr(LS_QUIZ_TIMES_CORR, qTimesCorrect, 5000);
-  }
-
-  // persistent errors map (stats ON only)
-  updateErrorMapAfterAnswer(ok);
-
-  // persistent error log (stats ON only, wrong only, include time)
-  if(qStatsOn && !ok && Number.isFinite(elapsed)){
-    pushErrorLogEntry({
-      ts: Date.now(),
-      y: cur.y, m: cur.m, d: cur.d,
-      chosen: chosenIdx,
-      correct: correctIdx,
-      t: elapsed
-    });
-  }
-
-  // stop timer
-  tStart=null;
-  stopLiveTimer();
-
-  quizLocked = true;
-  setQuizButtonsEnabled(false);
-
-  // swap buttons -> next button in box
-  quizGrid.style.display = "none";
-  quizNextWrap.style.display = "flex";
-
-  clearResultColor();
-  mainCard.classList.add(ok ? "mainOk" : "mainBad");
-
-  const leap = isLeap(cur.y);
-  quizMsg.innerHTML = (ok ? "Corretto" : "Errato.") +
-    `<div style="font-size:22px;font-weight:900;margin-top:10px;">${giorni[correctIdx]}</div>` +
-    (leap ? `<div class="leapNote">bisestile</div>` : "");
-
-  refreshCounts();
-  updateQuizStatsUI();
-  setBottom();
-}
-
-/* ===========================
-   new date
-=========================== */
-function newDate(){
-  clearResultColor();
-
-  let next=null;
-
-  if(mode==="training"){
-    if(getTrainingSrc()==="saved"){
-      next = pickFromSaved();
-      if(!next){
-        alert("Nessuna data salvata. Passo a Range.");
-        const r = document.querySelector('input[name="srcMode"][value="range"]');
-        if(r) r.checked = true;
-        buildSetupRadios();
-        next = pickFromRange();
-      }
-    }else{
-      next = pickFromRange();
-    }
-  }
-
-  if(mode==="quiz"){
-    if(getQuizSrc()==="errors"){
-      next = pickFromErrors();
-      if(!next){
-        alert("Nessun errore salvato. Passo a Range.");
-        const r = document.querySelector('input[name="quizSrc"][value="range"]');
-        if(r) r.checked = true;
-        buildSetupRadios();
-        next = pickFromRange();
-      }
-    }else{
-      next = pickFromRange();
-    }
-  }
-
-  if(!next) return;
-
-  cur = {y:next.y,m:next.m,d:next.d};
-  revealed = false;
-  quizLocked = false;
-
-  // date format setting
-  dateOut.textContent = fmtNum.checked ? fmtDate(cur.d,cur.m,cur.y) : fmtDateHuman(cur.d,cur.m,cur.y);
-
-  // clear outputs
-  answerOut.textContent = "";
-  quizMsg.textContent = "";
-  verifyOut.textContent = "";
-
-  saveBtn.style.display = "none";
-
-  if(mode==="quiz"){
-    quizGrid.style.display = "grid";
-    quizNextWrap.style.display = "none";
-    setQuizButtonsEnabled(true);
-  }
-
-  // timer rules
-  stopLiveTimer();
-  tStart = null;
-
-  if(mode==="training" && tStatsOn){
-    if(tPendingStart){ tPendingStart=false; }
-    tStart=performance.now();
-    startLiveTimer(tTimeTop);
-  }
-
-  if(mode==="quiz" && qStatsOn){
-    if(qPendingStart){ qPendingStart=false; }
-    tStart=performance.now();
-    startLiveTimer(qTimeTop);
-  }
-
-  updateTrainingStatsUI();
-  updateQuizStatsUI();
-  setBottom();
-}
-
-/* ===========================
-   Verify
-=========================== */
-function parseDateFlexible(s){
-  const t = (s||"").trim();
-
-  let m = t.match(/^(\d{1,2})[\/\-\.\s](\d{1,2})[\/\-\.\s](\d{4})$/);
-  if(m){
-    const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
-    if(mo<1||mo>12) return null;
-    if(d<1||d>dim(y,mo)) return null;
-    return {d, m:mo, y};
-  }
-
-  const digits = t.replace(/\D/g,"");
-  if(digits.length===8){
-    const d = Number(digits.slice(0,2));
-    const mo = Number(digits.slice(2,4));
-    const y = Number(digits.slice(4,8));
-    if(mo<1||mo>12) return null;
-    if(d<1||d>dim(y,mo)) return null;
-    return {d, m:mo, y};
-  }
-
-  return null;
-}
-
 function doVerify(){
-  const p = parseDateFlexible(verifyIn.value);
-  if(!p){
-    verifyOut.textContent = "Data non valida.";
-    return;
-  }
-  const w = weekday(p.y,p.m,p.d);
-  const leap = isLeap(p.y);
-
-  const dd = String(p.d).padStart(2,"0");
-  const mm = String(p.m).padStart(2,"0");
-  const yyyy = String(p.y);
-
-  verifyOut.innerHTML =
-    `${dd}/${mm}/${yyyy} — ${giorni[w]}` +
-    `<div class="leapNote">${leap ? "bisestile" : "non bisestile"}</div>`;
+  const p=parseDate(el.verifyIn.value);
+  if(!p){ el.verifyOut.innerHTML=el.verifyIn.value.replace(/\D/g,"").length===8?`<div class="leap">Data non valida</div>`:""; return; }
+  const w=weekday(p.y,p.m,p.d);
+  el.verifyOut.innerHTML=`<div class="answer">${G[w]}</div><div class="leap">${isLeap(p.y)?"bisestile":"non bisestile"}</div>`+stepsHTML(p.y,p.m,p.d);
 }
+el.verifyIn.addEventListener("input",()=>{
+  const d=el.verifyIn.value.replace(/\D/g,"").slice(0,8);
+  const out=d.length<=2?d:d.length<=4?d.slice(0,2)+"/"+d.slice(2):d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4);
+  if(el.verifyIn.value!==out) el.verifyIn.value=out;
+  doVerify();   // risultato appena la data è completa
+});
 
-function verifyAutoFormat(){
-  const digits = (verifyIn.value || "").replace(/\D/g,"").slice(0,8);
-  let out = "";
-
-  if(digits.length <= 2) out = digits;
-  else if(digits.length <= 4) out = digits.slice(0,2) + "/" + digits.slice(2);
-  else out = digits.slice(0,2) + "/" + digits.slice(2,4) + "/" + digits.slice(4);
-
-  if(verifyIn.value !== out) verifyIn.value = out;
+/* ========== Impostazioni ========== */
+function applyRange(min,max){
+  min=Math.min(9999,Math.max(1,Math.round(+min||1)));
+  max=Math.min(9999,Math.max(1,Math.round(+max||9999)));
+  if(min>max) [min,max]=[max,min];
+  settings.min=min; settings.max=max; saveSettings();
+  el.minY.value=min; el.maxY.value=max;
+  document.querySelectorAll("#presets .chip").forEach(c=>
+    c.classList.toggle("active",+c.dataset.min===min && +c.dataset.max===max));
 }
+el.minY.addEventListener("change",()=>applyRange(el.minY.value,el.maxY.value));
+el.maxY.addEventListener("change",()=>applyRange(el.minY.value,el.maxY.value));
+document.querySelectorAll("#presets .chip").forEach(c=>c.addEventListener("click",()=>applyRange(c.dataset.min,c.dataset.max)));
 
-/* ===========================
-   Stats toggle handler
-=========================== */
-function onStatsToggleChanged(){
-  if(mode==="training"){
-    const newVal = statsToggle.checked;
-    if(newVal === tStatsOn) return;
-    tStatsOn = newVal;
-    saveBool(LS_TRAIN_STATS_ON, tStatsOn);
+el.fmtNum.addEventListener("change",()=>{ settings.fmtNum=el.fmtNum.checked; saveSettings(); if(cur) showDate(); });
+el.autoNext.addEventListener("change",()=>{ settings.autoNext=el.autoNext.checked; saveSettings(); });
+el.explainOk.addEventListener("change",()=>{ settings.explainOk=el.explainOk.checked; saveSettings(); });
+el.settingsBtn.addEventListener("click",()=>{
+  el.settings.classList.toggle("open"); el.settingsBtn.classList.toggle("active");
+});
+$("clearReview").addEventListener("click",()=>{
+  if(!reviewCount()||!confirm("Svuotare la lista da ripassare?")) return;
+  review={}; save(LS.review,review); settings.src="range"; saveSettings(); renderCounts();
+});
 
-    stopLiveTimer();
-    tStart = null;
-    tPendingStart = tStatsOn ? true : false;
+/* ========== Eventi ========== */
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+el.srcRow.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+  if(settings.src===c.dataset.src) return;
+  settings.src=c.dataset.src; saveSettings(); renderCounts();
+  if(mode==="training"||(mode==="quiz"&&state!=="idle")) nextDate();
+}));
+el.bigBtn.addEventListener("click",bigAction);
+el.skipBtn.addEventListener("click",()=>{ if(state==="asking") nextDate(); });
+el.saveBtn.addEventListener("click",()=>{
+  const k=keyOf(cur.y,cur.m,cur.d);
+  if(review[k]) delete review[k]; else review[k]={y:cur.y,m:cur.m,d:cur.d,ok:0};
+  save(LS.review,review); renderSaveBtn(); renderCounts();
+});
+$("resetStats").addEventListener("click",()=>{
+  if(!confirm("Azzerare tempi e log errori? (la lista da ripassare resta)")) return;
+  times=[]; errLog=[]; wrongTot=0;
+  save(LS.times,times); save(LS.log,errLog); save(LS.wrongTot,0);
+  renderStats();
+});
 
-    updateTrainingStatsUI();
-    setBottom();
-    return;
-  }
-
-  if(mode==="quiz"){
-    const newVal = statsToggle.checked;
-    if(newVal === qStatsOn) return;
-    qStatsOn = newVal;
-    saveBool(LS_QUIZ_STATS_ON, qStatsOn);
-
-    stopLiveTimer();
-    tStart = null;
-
-    // Se attivi stats in quiz: non partire subito -> pending true (parte dalla prossima data)
-    qPendingStart = qStatsOn ? true : false;
-
-    // Se sei già in quiz e vuoi comportamento “non mi sorprendere”,
-    // NON cambiamo la data corrente, ma non parte il timer finché non vai avanti.
-    // Se vuoi ancora più rigido: potresti entrare in ready-state anche qui,
-    // ma tu lo hai chiesto esplicitamente per "passo alla tab".
-    refreshCounts();
-    updateQuizStatsUI();
-    setBottom();
-    return;
-  }
-}
-
-/* ===========================
-   Events
-=========================== */
-tabTraining.addEventListener("click", ()=>setMode("training"));
-tabQuiz.addEventListener("click", ()=>setMode("quiz"));
-tabVerify.addEventListener("click", ()=>setMode("verify"));
-
-statsToggle.addEventListener("change", onStatsToggleChanged);
-
-mode1900.addEventListener("change", ()=>{ applyMode1900(); if(mode!=="verify" && !(mode==="quiz" && qStatsOn && quizReady)) newDate(); });
-
-fmtNum.addEventListener("change", ()=>{
-  if(cur && mode!=="verify"){
-    dateOut.textContent = fmtNum.checked ? fmtDate(cur.d,cur.m,cur.y) : fmtDateHuman(cur.d,cur.m,cur.y);
+// Tastiera (PC): 0–6 = risposta, Invio/Spazio = pulsante principale
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  if(mode==="quiz"&&state==="asking"&&/^[0-6]$/.test(e.key)){ answer(+e.key); return; }
+  if(e.key==="Enter"||e.key===" "){
+    if(mode==="verify"||(mode==="quiz"&&state==="asking")) return;
+    e.preventDefault(); bigAction();
   }
 });
 
-bottomBtn.addEventListener("click", bottomAction);
-
-saveBtn.addEventListener("click", toggleSave);
-
-quizNextBtn.addEventListener("click", ()=>{ if(mode==="quiz") newDate(); });
-
-tResetBtn.addEventListener("click", ()=>{
-  if(!confirm("Reset statistiche training?")) return;
-  tTimes = [];
-  saveArr(LS_TRAIN_TIMES, tTimes, 5000);
-  stopLiveTimer();
-  tStart=null;
-  updateTrainingStatsUI();
-});
-
-qResetBtn.addEventListener("click", resetQuizStats);
-
-qErrClearBtn.addEventListener("click", ()=>{
-  if(!confirm("Svuotare errori recenti?")) return;
-  qErrLog = [];
-  saveErrorLog(qErrLog);
-  updateQuizStatsUI();
-});
-
-verifyBtn.addEventListener("click", doVerify);
-verifyIn.addEventListener("keydown", (e)=>{ if(e.key==="Enter") doVerify(); });
-verifyIn.addEventListener("input", verifyAutoFormat);
-
-/* ===========================
-   Init
-=========================== */
-function init(){
-  tStatsOn = loadBool(LS_TRAIN_STATS_ON, false);
-  qStatsOn = loadBool(LS_QUIZ_STATS_ON, false);
-
-  buildQuizButtons();
+/* ========== Init ========== */
+(function init(){
+  [0,1,2,3,4,5,6].forEach(i=>{
+    const b=document.createElement("button");
+    b.className="day"+(i===0?" wide":"");
+    b.innerHTML=`<span class="n">${i}</span>${G[i]}`;
+    b.addEventListener("click",()=>answer(i));
+    el.grid.appendChild(b);
+  });
+  applyRange(settings.min,settings.max);
+  el.fmtNum.checked=settings.fmtNum;
+  el.autoNext.checked=settings.autoNext;
+  el.explainOk.checked=settings.explainOk;
   setMode("training");
-
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("./sw.js").catch(()=>{});
-  }
-}
-
-init();
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+})();
 </script>
-
 </body>
 </html>
