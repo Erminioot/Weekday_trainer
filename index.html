@@ -32,12 +32,12 @@
   .app{display:flex;flex-direction:column;min-height:100dvh;max-width:520px;margin:0 auto;
     padding-top:env(safe-area-inset-top)}
 
-  /* Header */
   header{display:flex;gap:8px;align-items:center;padding:10px 12px 6px}
   .seg{display:flex;flex:1;background:var(--line);border-radius:12px;padding:3px}
   .seg button{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:9px;
     font-weight:800;font-size:15px;cursor:pointer}
   .seg button.active{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .seg.sm button{padding:6px 4px;font-size:14px}
   .iconBtn{border:1px solid var(--btnLine);background:var(--btn);border-radius:12px;
     width:44px;height:42px;font-size:20px;cursor:pointer}
   .iconBtn.active{background:var(--accent);color:var(--accentFg);border-color:var(--accent)}
@@ -45,7 +45,6 @@
   main{flex:1;padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
 
-  /* Settings */
   #settings{display:none}
   #settings.open{display:block}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -53,48 +52,65 @@
   .lbl{font-size:13px;font-weight:700;color:var(--muted)}
   input[type=number],input[type=text]{font-size:17px;padding:9px 10px;border-radius:10px;
     border:1px solid var(--btnLine);background:var(--btn);color:var(--fg);width:96px}
+  input.short{width:76px}
   .chip{border:1px solid var(--btnLine);background:var(--btn);border-radius:999px;
     padding:7px 12px;font-size:14px;font-weight:700;cursor:pointer}
   .chip.active{background:var(--accent);color:var(--accentFg);border-color:var(--accent)}
   .chip:disabled{opacity:.4;cursor:not-allowed}
   label.check{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600}
   label.check input{width:18px;height:18px}
+  .setHead{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.04em;
+    color:var(--muted);margin:16px 0 8px}
+  .setHead:first-child{margin-top:0}
 
-  /* Main card */
+  #quizOpts{display:flex;gap:8px}
+  #quizOpts .seg:first-child{flex:0 0 42%}
+
   #mainCard{transition:background-color .12s,border-color .12s;text-align:center;
     min-height:170px;display:flex;flex-direction:column}
   #mainCard.ok{background:var(--ok);border-color:var(--okLine)}
   #mainCard.bad{background:var(--bad);border-color:var(--badLine)}
   .cardTop{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
-  .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;color:var(--muted)}
+  .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;color:var(--muted);white-space:nowrap}
+  .score{font-variant-numeric:tabular-nums;font-weight:900;font-size:18px}
   .date{font-size:clamp(28px,8.5vw,40px);font-weight:900;margin:auto 0 6px;padding-top:10px;line-height:1.15}
-  .date.idle{color:var(--muted);font-size:22px;font-weight:700}
+  .date.idle{color:var(--muted);font-size:20px;font-weight:700;line-height:1.35}
+  .caption{font-size:14px;color:var(--muted);font-weight:700}
   .answer{font-size:28px;font-weight:900;margin-top:6px}
   .leap{font-size:14px;font-style:italic;color:var(--muted);margin-top:2px}
   .explain{margin:12px auto 0;text-align:left;font-size:14px;line-height:1.55;
     border-top:1px dashed var(--btnLine);padding-top:10px;max-width:360px;
     font-variant-numeric:tabular-nums}
   .explain b{font-weight:800}
+  .explain .hl{color:var(--badLine);font-weight:700}
   .cardActions{margin-top:10px}
   .small{border:1px solid var(--btnLine);background:var(--btn);border-radius:10px;
     padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer}
 
-  /* Verify */
+  .steps{display:flex;justify-content:center;gap:6px;margin-top:8px}
+  .step{min-width:58px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);
+    font-weight:800;font-size:14px;color:var(--muted)}
+  .step.cur{border-color:var(--accent);color:var(--fg)}
+  .step.done{color:var(--okLine);border-color:var(--okLine)}
+  .step.wrong{color:var(--badLine);border-color:var(--badLine)}
+
   #verifyIn{width:100%;max-width:260px;text-align:center;font-size:22px;padding:12px}
 
-  /* Stats */
   .statsGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:15px}
   .statsGrid div{display:flex;justify-content:space-between}
   .statsGrid strong{font-variant-numeric:tabular-nums}
   .statsHead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}
   .statsHead:first-child{margin-top:0}
   .statsHead span{font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  table.st{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+  table.st th{font-size:12px;color:var(--muted);text-align:right;font-weight:800;padding:2px 0}
+  table.st td{text-align:right;padding:3px 0}
+  table.st th:first-child,table.st td:first-child{text-align:left}
   details summary{cursor:pointer;font-weight:800;margin-top:12px;font-size:15px}
-  .errItem{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;
+  .errItem{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:5px 0;
     border-bottom:1px dashed var(--line)}
   .errItem:last-child{border-bottom:0}
 
-  /* Action bar */
   .bar{position:sticky;bottom:0;background:var(--bg);padding:10px 12px;
     padding-bottom:calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
   .big{width:100%;font-size:20px;font-weight:900;padding:18px;border-radius:14px;
@@ -107,16 +123,16 @@
   .day.wide{grid-column:1/span 2}
   .day .n{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;
     color:var(--muted);font-weight:700}
+  .grid.nums .day{font-size:24px}
   .skip{display:block;margin:8px auto 0;border:0;background:transparent;color:var(--muted);
     font-size:14px;font-weight:700;padding:6px 14px;cursor:pointer}
   .hidden{display:none !important}
 
-  /* Desktop: colonna unica, barra attaccata al contenuto */
   @media (min-width:700px){
     .app{min-height:auto;padding:30px 12px;gap:10px}
     header{padding:0}
     main{display:contents}
-    #settings,#mainCard{order:1}
+    #settings{order:1} #quizOpts{order:1} #mainCard{order:1}
     .bar{order:2;position:static;border-top:0;padding:0}
     #statsCard{order:3}
   }
@@ -125,8 +141,8 @@
 <body>
 <div class="app">
   <header>
-    <div class="seg">
-      <button data-mode="training" class="active">Training</button>
+    <div class="seg" id="tabs">
+      <button data-mode="practice" class="active">Pratica</button>
       <button data-mode="quiz">Quiz</button>
       <button data-mode="verify">Verifica</button>
     </div>
@@ -135,6 +151,7 @@
 
   <main>
     <section class="card" id="settings">
+      <div class="setHead">Date</div>
       <div class="row">
         <span class="lbl">Anni</span>
         <input id="minY" type="number" inputmode="numeric" min="1" max="9999">
@@ -147,25 +164,50 @@
         <button class="chip" data-min="1583" data-max="2399">1583–2399</button>
       </div>
       <div class="row"><label class="check"><input type="checkbox" id="fmtNum">Data come gg/mm/aaaa</label></div>
-      <div class="row"><label class="check"><input type="checkbox" id="autoNext">Quiz: avanza da solo se corretta</label></div>
+
+      <div class="setHead">Quiz libero</div>
+      <div class="row"><label class="check"><input type="checkbox" id="autoNext">Avanza da solo se corretta</label></div>
       <div class="row"><label class="check"><input type="checkbox" id="explainOk">Mostra il calcolo anche se corretta</label></div>
+
+      <div class="setHead">Durata sprint (secondi)</div>
       <div class="row">
-        <span class="lbl">Da ripassare: <span id="reviewN">0</span></span>
-        <button class="small" id="clearReview">Svuota lista</button>
+        <span class="lbl">Data</span><input class="short" id="durData" type="number" inputmode="numeric" min="10" max="900">
+        <span class="lbl">Guidata</span><input class="short" id="durGuided" type="number" inputmode="numeric" min="10" max="900">
+        <span class="lbl">Odd+11</span><input class="short" id="durOdd" type="number" inputmode="numeric" min="10" max="900">
+      </div>
+
+      <div class="setHead">Da ripassare</div>
+      <div class="row">
+        <span class="lbl">Date: <span id="revDatesN">0</span> · Anni: <span id="revYearsN">0</span></span>
+        <button class="small" id="clearReview">Svuota liste</button>
       </div>
     </section>
+
+    <div id="quizOpts" class="hidden">
+      <div class="seg sm" id="qModeSeg">
+        <button data-v="free">Libero</button>
+        <button data-v="sprint">Sprint</button>
+      </div>
+      <div class="seg sm" id="qTypeSeg">
+        <button data-v="data">Data</button>
+        <button data-v="guided">Guidata</button>
+        <button data-v="odd">Odd+11</button>
+      </div>
+    </div>
 
     <section class="card" id="mainCard">
       <div class="cardTop">
         <div class="row" id="srcRow" style="gap:6px">
           <button class="chip" data-src="range">Casuale</button>
-          <button class="chip" data-src="review">Da ripassare (<span class="revCount">0</span>)</button>
+          <button class="chip" data-src="review">Da ripassare (<span id="revCount">0</span>)</button>
         </div>
+        <span class="score hidden" id="score"></span>
         <span class="timer" id="timer"></span>
       </div>
 
-      <div id="viewDate">
+      <div id="viewMain">
         <div class="date" id="dateOut"></div>
+        <div id="stepsOut"></div>
         <div id="resultOut"></div>
         <div class="cardActions"><button class="small hidden" id="saveBtn"></button></div>
       </div>
@@ -176,41 +218,20 @@
       </div>
     </section>
 
-    <section class="card hidden" id="statsCard">
-      <div class="statsHead"><span>Sessione</span></div>
-      <div class="statsGrid">
-        <div>Corrette <strong id="sCorr">0/0</strong></div>
-        <div>Streak <strong id="sStreak">0</strong></div>
-        <div>Media <strong id="sAvg">—</strong></div>
-        <div>Best streak <strong id="sBest">0</strong></div>
-      </div>
-      <div class="statsHead"><span>Storico</span><button class="small" id="resetStats">Reset</button></div>
-      <div class="statsGrid">
-        <div>Corrette <strong id="hN">0</strong></div>
-        <div>Precisione <strong id="hAcc">—</strong></div>
-        <div>Media <strong id="hAvg">—</strong></div>
-        <div>Mediana <strong id="hMed">—</strong></div>
-        <div>Ultime 20 <strong id="hLast">—</strong></div>
-        <div>Migliore <strong id="hBest">—</strong></div>
-      </div>
-      <details id="errDetails">
-        <summary>Errori recenti (<span id="errN">0</span>)</summary>
-        <div id="errList"></div>
-      </details>
-    </section>
+    <section class="card hidden" id="statsCard"></section>
   </main>
 
   <div class="bar" id="bar">
     <button class="big primary" id="bigBtn"></button>
     <div id="answers" class="hidden">
       <div class="grid" id="grid"></div>
-      <button class="skip" id="skipBtn">Salta data</button>
+      <button class="skip" id="skipBtn">Salta</button>
     </div>
   </div>
 </div>
 
 <script>
-/* ========== Calendario ========== */
+/* ================= Calendario e metodo ================= */
 const G  = ["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"];
 const GS = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
 const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -218,265 +239,471 @@ const mod7 = x => ((x % 7) + 7) % 7;
 const isLeap = y => y%4===0 && (y%100!==0 || y%400===0);
 const dim = (y,m) => [31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
 const randInt = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
-const keyOf = (y,m,d) => `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+const pad2 = n => String(n).padStart(2,"0");
+const keyOf = (y,m,d) => `${y}-${pad2(m)}-${pad2(d)}`;
+const cap = s => s[0].toUpperCase()+s.slice(1);
 
-// Zeller, calendario gregoriano: 0=Dom..6=Sab
+// Zeller (gregoriano): 0=Dom..6=Sab — usato come verità
 function weekday(y,m,d){
   if(m<3){ m+=12; y--; }
   const K=y%100, J=Math.floor(y/100);
-  const h=mod7(d+Math.floor(13*(m+1)/5)+K+Math.floor(K/4)+Math.floor(J/4)+5*J);
-  return mod7(h+6);
+  return mod7(mod7(d+Math.floor(13*(m+1)/5)+K+Math.floor(K/4)+Math.floor(J/4)+5*J)+6);
 }
 
-// Metodo First Sunday (Goddard): X+Y+Z mod 7 = data della prima domenica del mese
-const CENT=[5,0,2,4];                       // 2000,2100,2200,2300 (ciclo di 400 anni)
-const MONTH=[3,0,0,4,2,6,4,1,5,3,0,5];      // gen..dic; bisestile: gen 4, feb 1
-function fsSteps(y,m,d){
-  const yy=y%100, odd1=yy%2===1, a=odd1?yy+11:yy, h=a/2, odd2=h%2===1, b=odd2?h+11:h, X=b%7;
-  const c=Math.floor(y/100), Y=CENT[c%4];
-  const leap=isLeap(y), Z=MONTH[m-1]+((leap&&m<=2)?1:0);
-  const sum=X+Y+Z, S=mod7(sum), first=S||7, R=mod7(d-S);
-  return {yy,odd1,a,h,odd2,b,X,c,Y,leap,Z,sum,S,first,R};
+// First Sunday (Goddard): X+Y+Z mod 7 = giorno della prima domenica del mese
+const CENT=[5,0,2,4];                    // 2000,2100,2200,2300 (ciclo di 400 anni)
+const MONTH=[3,0,0,4,2,6,4,1,5,3,0,5];   // gen..dic; bisestile: gen 4, feb 1
+function oddSteps(yy){
+  const odd1=yy%2===1, a=odd1?yy+11:yy, h=a/2, odd2=h%2===1, b=odd2?h+11:h;
+  return {yy,odd1,a,h,odd2,b,X:b%7};
 }
-function stepsHTML(y,m,d){
+function fsSteps(y,m,d){
+  const o=oddSteps(y%100), c=Math.floor(y/100), Y=CENT[c%4];
+  const leap=isLeap(y), Z=MONTH[m-1]+((leap&&m<=2)?1:0);
+  const sum=o.X+Y+Z, S=mod7(sum);
+  return {...o,c,Y,leap,Z,sum,S,first:S||7,R:mod7(d-S)};
+}
+function oddLine(o,hl){
+  return `<div class="${hl?"hl":""}"><b>Anno ${pad2(o.yy)}</b>: ${o.odd1?`dispari +11 = ${o.a}`:"pari"} → ÷2 = ${o.h}
+    → ${o.odd2?`dispari +11 = ${o.b}`:"pari"} → mod 7 → <b>X = ${o.X}</b></div>`;
+}
+function stepsHTML(y,m,d,hl){
   const s=fsSteps(y,m,d);
-  const yyS=String(s.yy).padStart(2,"0");
   return `<div class="explain">
-    <div><b>Anno ${yyS}</b>: ${s.odd1?`dispari +11 = ${s.a}`:"pari"} → ÷2 = ${s.h}
-      → ${s.odd2?`dispari +11 = ${s.b}`:"pari"} → mod 7 → <b>X = ${s.X}</b></div>
-    <div><b>Secolo ${s.c}</b> → <b>Y = ${s.Y}</b></div>
-    <div><b>${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)}</b>${(m<=2&&s.leap)?" (bisestile)":""} → <b>Z = ${s.Z}</b></div>
+    ${oddLine(s,hl==="X")}
+    <div class="${hl==="Y"?"hl":""}"><b>Secolo ${s.c}</b> → <b>Y = ${s.Y}</b></div>
+    <div class="${hl==="Z"?"hl":""}"><b>${cap(MESI[m-1])}</b>${(m<=2&&s.leap)?" (bisestile)":""} → <b>Z = ${s.Z}</b></div>
     <div>${s.X}+${s.Y}+${s.Z} = ${s.sum} ≡ ${s.S} → prima domenica il <b>${s.first}</b></div>
-    <div><b>Risultato</b>: ${d} − ${s.S} = ${d-s.S} ≡ ${s.R} → <b>${G[s.R]}</b></div>
+    <div class="${hl==="R"?"hl":""}"><b>Risultato</b>: ${d} − ${s.S} = ${d-s.S} ≡ ${s.R} → <b>${G[s.R]}</b></div>
   </div>`;
 }
+const oddHTML = yy => `<div class="explain">${oddLine(oddSteps(yy))}</div>`;
 
-/* ========== Storage ========== */
-const LS = {
-  settings:"dd_settings_v2", review:"dd_review_v2",
-  times:"doomsday_quiz_times_correct_v3", log:"doomsday_quiz_error_log_v1", wrongTot:"dd_wrong_total_v2"
-};
+/* ================= Storage ================= */
 function load(k,def){ try{ const r=localStorage.getItem(k); return r===null?def:JSON.parse(r); }catch(e){ return def; } }
 function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+const arr = v => Array.isArray(v)?v:[];
+const nums = v => arr(v).filter(Number.isFinite);
 
-// Lista unica "da ripassare": migra salvate (v1) + errori quiz (v2) della versione precedente
-function loadReview(){
-  let r=load(LS.review,null);
-  if(r && typeof r==="object" && !Array.isArray(r)) return r;
-  r={};
-  const add=(y,m,d)=>{ y=+y;m=+m;d=+d; if(y&&m&&d) r[keyOf(y,m,d)]={y,m,d,ok:0}; };
-  const oldSaved=load("doomsday_saved_v1",[]);
-  if(Array.isArray(oldSaved)) oldSaved.forEach(x=>x&&add(x.y,x.m,x.d));
-  const oldErr=load("doomsday_quiz_errors_v2",{});
-  if(oldErr && typeof oldErr==="object") Object.values(oldErr).forEach(x=>x&&add(x.y,x.m,x.d));
-  save(LS.review,r);
-  return r;
-}
-
-const settings=Object.assign({min:1900,max:2099,fmtNum:false,autoNext:true,explainOk:false,src:"range"},
-  load(LS.settings,{}));
-let review=loadReview();
-let times=(load(LS.times,[])||[]).filter(Number.isFinite);
-let errLog=(load(LS.log,[])||[]).filter(x=>x&&typeof x==="object");
-let wrongTot=Number(load(LS.wrongTot,errLog.length))||0;
-
-/* ========== Stato ========== */
-let mode="training";
-let state="idle";       // training: shown|revealed  · quiz: idle|asking|answered
-let cur=null, lastKey=null;
-let tStart=null, tick=null, advanceTimer=null;
-const sess={n:0,ok:0,streak:0,best:0,times:[]};
-
-/* ========== DOM ========== */
-const $=id=>document.getElementById(id);
-const el={
-  settings:$("settings"), settingsBtn:$("settingsBtn"), minY:$("minY"), maxY:$("maxY"),
-  fmtNum:$("fmtNum"), autoNext:$("autoNext"), explainOk:$("explainOk"), reviewN:$("reviewN"),
-  mainCard:$("mainCard"), srcRow:$("srcRow"), timer:$("timer"), viewDate:$("viewDate"),
-  dateOut:$("dateOut"), resultOut:$("resultOut"), saveBtn:$("saveBtn"),
-  viewVerify:$("viewVerify"), verifyIn:$("verifyIn"), verifyOut:$("verifyOut"),
-  statsCard:$("statsCard"), bigBtn:$("bigBtn"), answers:$("answers"), grid:$("grid"), skipBtn:$("skipBtn")
+const LS={
+  settings:"dd_settings_v2", review:"dd_review_v2", reviewYears:"wt_review_years_v1",
+  // tipo "data": chiavi della versione precedente, per non perdere lo storico
+  dataTimes:"doomsday_quiz_times_correct_v3", dataLog:"doomsday_quiz_error_log_v1", dataWrong:"dd_wrong_total_v2",
+  odd:"wt_stats_odd_v1", guided:"wt_stats_guided_v1", sprint:"wt_sprint_v1"
 };
 
-/* ========== Utility ========== */
+const settings=Object.assign({
+  min:1900,max:2099,fmtNum:false,autoNext:true,explainOk:false,src:"range",
+  qMode:"free",qType:"data",dur:{data:180,guided:180,odd:60}
+}, load(LS.settings,{}));
+settings.dur=Object.assign({data:180,guided:180,odd:60},settings.dur||{});
+const saveSettings=()=>save(LS.settings,settings);
+
+let review=load(LS.review,{}); if(!review||typeof review!=="object"||Array.isArray(review)) review={};
+let reviewYears=load(LS.reviewYears,{}); if(!reviewYears||typeof reviewYears!=="object"||Array.isArray(reviewYears)) reviewYears={};
+
+// Statistiche quiz libero, separate per tipo
+const STEP_KEYS=["X","Y","Z","R"];
+const emptyGuided=()=>({times:[],wrong:0,log:[],steps:{X:{t:[],w:0},Y:{t:[],w:0},Z:{t:[],w:0},R:{t:[],w:0}}});
+const stats={
+  data:{times:nums(load(LS.dataTimes,[])), wrong:Number(load(LS.dataWrong,0))||0, log:arr(load(LS.dataLog,[]))},
+  odd:Object.assign({times:[],wrong:0,log:[]}, load(LS.odd,{})),
+  guided:Object.assign(emptyGuided(), load(LS.guided,{}))
+};
+function saveStats(t){
+  if(t==="data"){ save(LS.dataTimes,stats.data.times); save(LS.dataLog,stats.data.log); save(LS.dataWrong,stats.data.wrong); }
+  if(t==="odd") save(LS.odd,stats.odd);
+  if(t==="guided") save(LS.guided,stats.guided);
+}
+let sprintRec=load(LS.sprint,{}); if(!sprintRec||typeof sprintRec!=="object") sprintRec={};
+
+/* ================= Stato ================= */
+let mode="practice";
+// practice: shown|revealed · quiz: idle|asking|answered|feedback|done
+let state="idle";
+let q=null, lastKey=null;
+let qStart=null, stepStart=null, tick=null, pending=null;
+let sess=null, sprint=null;
+const newSess=()=>({n:0,ok:0,streak:0,best:0,times:[]});
+
+/* ================= DOM ================= */
+const $=id=>document.getElementById(id);
+const el={};
+["settings","settingsBtn","minY","maxY","fmtNum","autoNext","explainOk","durData","durGuided","durOdd",
+ "revDatesN","revYearsN","quizOpts","qModeSeg","qTypeSeg","mainCard","srcRow","revCount","score","timer",
+ "viewMain","dateOut","stepsOut","resultOut","saveBtn","viewVerify","verifyIn","verifyOut","statsCard",
+ "bar","bigBtn","answers","grid","skipBtn"].forEach(id=>el[id]=$(id));
+
+/* ================= Utility ================= */
 const fmtS=x=>Number.isFinite(x)?x.toFixed(2):"—";
+const fmtClock=s=>{ s=Math.max(0,Math.ceil(s)); return `${Math.floor(s/60)}:${pad2(s%60)}`; };
 const mean=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
 function median(a){ if(!a.length) return NaN; const s=[...a].sort((x,y)=>x-y),h=s.length>>1; return s.length%2?s[h]:(s[h-1]+s[h])/2; }
-const fmtDate=(y,m,d)=>settings.fmtNum
-  ? `${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}/${y}`
-  : `${d} ${MESI[m-1]} ${y}`;
-const saveSettings=()=>save(LS.settings,settings);
-const reviewCount=()=>Object.keys(review).length;
-
-function stopTimer(){ clearInterval(tick); tick=null; tStart=null; }
-function startTimer(){
-  stopTimer(); tStart=performance.now(); el.timer.textContent="0.00 s";
-  tick=setInterval(()=>{ el.timer.textContent=fmtS((performance.now()-tStart)/1000)+" s"; },100);
+const fmtDate=(y,m,d)=>settings.fmtNum?`${pad2(d)}/${pad2(m)}/${y}`:`${d} ${MESI[m-1]} ${y}`;
+const now=()=>performance.now();
+const isQuiz=()=>mode==="quiz";
+const qType=()=>settings.qType, qMode=()=>settings.qMode;
+const usesYears=()=>isQuiz()&&qType()==="odd";
+const reviewList=()=>usesYears()?reviewYears:review;
+const reviewCount=()=>Object.keys(reviewList()).length;
+const TYPE_NAME={data:"Data",guided:"Guidata",odd:"Odd+11"};
+const FALLBACK_THR={data:12,guided:15,odd:4};
+function bonusThreshold(t){
+  const ts=stats[t].times;
+  return ts.length>=10?median(ts):FALLBACK_THR[t];
 }
-function clearAdvance(){ clearTimeout(advanceTimer); advanceTimer=null; }
+const sprintKey=()=>`${qType()}-${settings.dur[qType()]}`;
 
-/* ========== Scelta date ========== */
-function pickRange(){
+function stopTick(){ clearInterval(tick); tick=null; }
+function clearPending(){ clearTimeout(pending); pending=null; }
+function startElapsed(){
+  stopTick(); el.timer.textContent="0.00 s";
+  tick=setInterval(()=>{ if(qStart) el.timer.textContent=fmtS((now()-qStart)/1000)+" s"; },100);
+}
+
+/* ================= Generazione domande ================= */
+function pickDate(){
+  if(settings.src==="review"){
+    const keys=Object.keys(review);
+    if(keys.length){
+      let k=keys[randInt(0,keys.length-1)];
+      if(keys.length>1) while(k===lastKey) k=keys[randInt(0,keys.length-1)];
+      lastKey=k; const r=review[k]; return {y:r.y,m:r.m,d:r.d};
+    }
+  }
   const y=randInt(settings.min,settings.max);
   let doy=randInt(1,isLeap(y)?366:365), m=1;
   while(doy>dim(y,m)){ doy-=dim(y,m); m++; }
+  lastKey=keyOf(y,m,doy);
   return {y,m,d:doy};
 }
-function pickReview(){
-  const keys=Object.keys(review);
-  if(!keys.length) return null;
-  let k=keys[randInt(0,keys.length-1)];
-  if(keys.length>1) while(k===lastKey) k=keys[randInt(0,keys.length-1)];
-  const r=review[k]; return {y:r.y,m:r.m,d:r.d};
+function pickYear(){
+  if(settings.src==="review"){
+    const keys=Object.keys(reviewYears);
+    if(keys.length){
+      let k=keys[randInt(0,keys.length-1)];
+      if(keys.length>1) while(k===lastKey) k=keys[randInt(0,keys.length-1)];
+      lastKey=k; return +k;
+    }
+  }
+  let yy=randInt(0,99);
+  while(String(yy)===lastKey) yy=randInt(0,99);
+  lastKey=String(yy); return yy;
 }
-function pick(){
-  let p=null;
-  if(settings.src==="review") p=pickReview();
-  if(!p){ if(settings.src==="review"){ settings.src="range"; saveSettings(); } p=pickRange(); }
-  lastKey=keyOf(p.y,p.m,p.d);
-  return p;
+function makeQuestion(){
+  const t=isQuiz()?qType():"data";
+  if(t==="odd"){ const yy=pickYear(); return {t,yy,answer:oddSteps(yy).X}; }
+  const p=pickDate();
+  if(t==="data") return {t,...p,answer:weekday(p.y,p.m,p.d)};
+  const s=fsSteps(p.y,p.m,p.d);
+  return {t,...p,vals:{X:s.X,Y:s.Y,Z:s.Z,R:s.R},i:0,stepTimes:[],answer:s.R};
 }
 
-/* ========== Render ========== */
+/* ================= Render ================= */
+function setGrid(kind){
+  el.grid.classList.toggle("nums",kind==="nums");
+  [...el.grid.children].forEach((b,i)=>{
+    b.innerHTML = kind==="nums" ? String(i) : `<span class="n">${i}</span>${G[i]}`;
+  });
+}
 function renderCounts(){
+  el.revDatesN.textContent=Object.keys(review).length;
+  el.revYearsN.textContent=Object.keys(reviewYears).length;
   const n=reviewCount();
-  el.reviewN.textContent=n;
-  document.querySelectorAll(".revCount").forEach(s=>s.textContent=n);
+  el.revCount.textContent=n;
+  const eff=(settings.src==="review"&&n>0)?"review":"range";   // lista vuota → casuale
   el.srcRow.querySelectorAll(".chip").forEach(c=>{
-    c.classList.toggle("active",c.dataset.src===settings.src);
+    c.classList.toggle("active",c.dataset.src===eff);
     if(c.dataset.src==="review") c.disabled=(n===0);
   });
 }
-
-function renderStats(){
-  if(mode!=="quiz"){ el.statsCard.classList.add("hidden"); return; }
-  el.statsCard.classList.remove("hidden");
-  $("sCorr").textContent=`${sess.ok}/${sess.n}`;
-  $("sStreak").textContent=sess.streak;
-  $("sBest").textContent=sess.best;
-  $("sAvg").textContent=fmtS(mean(sess.times));
-  $("hN").textContent=times.length;
-  const tot=times.length+wrongTot;
-  $("hAcc").textContent=tot?Math.round(100*times.length/tot)+"%":"—";
-  $("hAvg").textContent=fmtS(mean(times));
-  $("hMed").textContent=fmtS(median(times));
-  $("hLast").textContent=fmtS(mean(times.slice(-20)));
-  $("hBest").textContent=times.length?fmtS(Math.min(...times)):"—";
-  $("errN").textContent=errLog.length;
-  const list=$("errList"); list.innerHTML="";
-  if(!errLog.length){ list.innerHTML=`<div class="errItem" style="color:var(--muted)">Nessun errore.</div>`; return; }
-  errLog.slice().reverse().forEach(e=>{
-    const row=document.createElement("div"); row.className="errItem";
-    row.innerHTML=`<span>${String(e.d).padStart(2,"0")}/${String(e.m).padStart(2,"0")}/${e.y} · ${GS[e.chosen]} → <b>${GS[e.correct]}</b></span><span>${fmtS(e.t)} s</span>`;
-    list.appendChild(row);
-  });
+function renderOpts(){
+  el.quizOpts.classList.toggle("hidden",!isQuiz());
+  el.qModeSeg.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.v===qMode()));
+  el.qTypeSeg.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.v===qType()));
 }
-
-function renderBar(){
-  const big=el.bigBtn, ans=el.answers;
-  big.classList.remove("hidden"); ans.classList.add("hidden"); $("bar").classList.remove("hidden");
-  if(mode==="verify"){ $("bar").classList.add("hidden"); return; }
-  if(mode==="training"){
-    big.textContent = state==="revealed" ? "Nuova data" : "Mostra";
-    big.classList.toggle("primary", state!=="revealed");
-    return;
-  }
-  // quiz
-  if(state==="idle"){ big.textContent="Inizia"; big.classList.add("primary"); return; }
-  if(state==="asking"){ big.classList.add("hidden"); ans.classList.remove("hidden"); return; }
-  big.textContent="Avanti"; big.classList.add("primary");
-}
-
 function setCardColor(c){ el.mainCard.classList.remove("ok","bad"); if(c) el.mainCard.classList.add(c); }
 
-function showDate(){
-  el.dateOut.classList.remove("idle");
-  el.dateOut.textContent=fmtDate(cur.y,cur.m,cur.d);
+function renderBar(){
+  el.bar.classList.remove("hidden"); el.bigBtn.classList.remove("hidden","primary"); el.answers.classList.add("hidden");
+  if(mode==="verify"){ el.bar.classList.add("hidden"); return; }
+  if(mode==="practice"){
+    el.bigBtn.textContent = state==="revealed" ? "Nuova data" : "Mostra";
+    if(state!=="revealed") el.bigBtn.classList.add("primary");
+    return;
+  }
+  if(state==="asking"||state==="feedback"){
+    el.bigBtn.classList.add("hidden"); el.answers.classList.remove("hidden");
+    el.skipBtn.classList.toggle("hidden",qMode()==="sprint");
+    return;
+  }
+  el.bigBtn.classList.add("primary");
+  el.bigBtn.textContent = state==="idle" ? (qMode()==="sprint"?"Inizia sprint":"Inizia")
+                        : state==="done" ? "Nuovo sprint" : "Avanti";
 }
 
+function renderQuestion(){
+  el.dateOut.classList.remove("idle");
+  el.stepsOut.innerHTML="";
+  if(q.t==="odd"){
+    el.dateOut.innerHTML=`’${pad2(q.yy)}<div class="caption">Odd+11 → X</div>`;
+    setGrid("nums"); return;
+  }
+  el.dateOut.textContent=fmtDate(q.y,q.m,q.d);
+  if(q.t==="data"){ setGrid("days"); return; }
+  renderSteps();
+  setGrid(q.i<3?"nums":"days");
+}
+function renderSteps(wrongIdx){
+  const labels={X:"X",Y:"Y",Z:"Z",R:"Giorno"};
+  el.stepsOut.innerHTML=`<div class="steps">${STEP_KEYS.map((k,i)=>{
+    let cls="step", txt=labels[k];
+    if(i<q.i){ cls+=" done"; txt+=` ${k==="R"?GS[q.vals[k]]:q.vals[k]}`; }
+    else if(i===wrongIdx){ cls+=" wrong"; }
+    else if(i===q.i && wrongIdx===undefined) cls+=" cur";
+    return `<span class="${cls}">${txt}</span>`;
+  }).join("")}</div>`;
+}
+
+function renderIdle(){
+  el.dateOut.classList.add("idle"); el.stepsOut.innerHTML=""; el.resultOut.innerHTML="";
+  el.saveBtn.classList.add("hidden"); el.timer.textContent="";
+  const t=qType();
+  if(qMode()==="sprint"){
+    const rec=sprintRec[sprintKey()];
+    el.dateOut.innerHTML=`Sprint ${TYPE_NAME[t]} · ${fmtClock(settings.dur[t])}<br>
+      <span class="caption">+1 giusta · −1 sbagliata · +2 sotto ${fmtS(bonusThreshold(t))} s<br>
+      Record: ${rec?rec.best:"—"}</span>`;
+  }else{
+    el.dateOut.textContent = t==="odd" ? "Il timer parte quando appare l'anno" : "Il timer parte quando appare la data";
+  }
+}
+
+/* ================= Statistiche ================= */
+function statRow(a,b){ return `<div>${a} <strong>${b}</strong></div>`; }
+function renderStats(){
+  const c=el.statsCard;
+  if(!isQuiz()){ c.classList.add("hidden"); return; }
+  c.classList.remove("hidden");
+  const t=qType();
+
+  if(qMode()==="sprint"){
+    const r=sprintRec[sprintKey()]||{best:0,hist:[]};
+    const h=arr(r.hist), last5=h.slice(-5).map(x=>x.score);
+    c.innerHTML=`<div class="statsHead"><span>Sprint ${TYPE_NAME[t]} · ${settings.dur[t]} s</span>
+        <button class="small" id="resetStats">Reset</button></div>
+      <div class="statsGrid">${statRow("Record",h.length?r.best:"—")}${statRow("Partite",h.length)}
+        ${statRow("Media ult. 5",last5.length?mean(last5).toFixed(1):"—")}${statRow("Ultima",h.length?h[h.length-1].score:"—")}</div>
+      ${h.length?`<details><summary>Partite recenti</summary>${h.slice(-15).reverse().map(x=>
+        `<div class="errItem"><span>${new Date(x.ts).toLocaleDateString("it-IT")} · ${x.ok} giuste, ${x.wrong} errori</span><b>${x.score}</b></div>`).join("")}</details>`:""}`;
+    $("resetStats").onclick=()=>{ if(!confirm("Azzerare record e partite di questo sprint?")) return; delete sprintRec[sprintKey()]; save(LS.sprint,sprintRec); renderStats(); };
+    return;
+  }
+
+  const s=stats[t], tot=s.times.length+s.wrong;
+  let html=`<div class="statsHead"><span>Sessione</span></div>
+    <div class="statsGrid">${statRow("Corrette",`${sess.ok}/${sess.n}`)}${statRow("Streak",sess.streak)}
+      ${statRow("Media",fmtS(mean(sess.times)))}${statRow("Best streak",sess.best)}</div>
+    <div class="statsHead"><span>Storico ${TYPE_NAME[t]}</span><button class="small" id="resetStats">Reset</button></div>
+    <div class="statsGrid">${statRow(t==="guided"?"Date ok":"Corrette",s.times.length)}${statRow("Precisione",tot?Math.round(100*s.times.length/tot)+"%":"—")}
+      ${statRow("Media",fmtS(mean(s.times)))}${statRow("Mediana",fmtS(median(s.times)))}
+      ${statRow("Ultime 20",fmtS(mean(s.times.slice(-20))))}${statRow("Migliore",s.times.length?fmtS(Math.min(...s.times)):"—")}</div>`;
+  if(t==="guided"){
+    html+=`<div class="statsHead"><span>Per passaggio</span></div>
+      <table class="st"><tr><th>Passo</th><th>Mediana</th><th>Ult. 20</th><th>Errori</th></tr>
+      ${STEP_KEYS.map(k=>{ const st=s.steps[k]; return `<tr><td>${k==="R"?"Giorno":k}</td>
+        <td>${fmtS(median(st.t))}</td><td>${fmtS(mean(st.t.slice(-20)))}</td><td>${st.w}</td></tr>`; }).join("")}</table>`;
+  }
+  html+=`<details><summary>Errori recenti (${s.log.length})</summary>${
+    s.log.length ? s.log.slice().reverse().map(e=>{
+      if(t==="odd") return `<div class="errItem"><span>’${pad2(e.yy)} · ${e.chosen} → <b>${e.correct}</b></span><span>${fmtS(e.t)} s</span></div>`;
+      const d=`${pad2(e.d)}/${pad2(e.m)}/${e.y}`;
+      if(t==="guided"){ const f=v=>e.step==="R"?GS[v]:v; return `<div class="errItem"><span>${d} · ${e.step==="R"?"Giorno":e.step}: ${f(e.chosen)} → <b>${f(e.correct)}</b></span></div>`; }
+      return `<div class="errItem"><span>${d} · ${GS[e.chosen]} → <b>${GS[e.correct]}</b></span><span>${fmtS(e.t)} s</span></div>`;
+    }).join("") : `<div class="errItem" style="color:var(--muted)">Nessun errore.</div>`
+  }</details>`;
+  c.innerHTML=html;
+  $("resetStats").onclick=()=>{
+    if(!confirm(`Azzerare lo storico ${TYPE_NAME[t]}? (le liste da ripassare restano)`)) return;
+    if(t==="guided") stats.guided=emptyGuided(); else { stats[t].times=[]; stats[t].wrong=0; stats[t].log=[]; }
+    saveStats(t); renderStats();
+  };
+}
+
+/* ================= Liste da ripassare ================= */
+function reviewUpdate(ok){
+  if(q.t==="odd"){
+    const k=String(q.yy);
+    if(ok){ if(reviewYears[k]){ reviewYears[k].ok=(reviewYears[k].ok||0)+1; if(reviewYears[k].ok>=2) delete reviewYears[k]; } }
+    else reviewYears[k]={ok:0};
+    save(LS.reviewYears,reviewYears); return;
+  }
+  const k=keyOf(q.y,q.m,q.d);
+  if(ok){ if(review[k]){ review[k].ok=(review[k].ok||0)+1; if(review[k].ok>=2) delete review[k]; } }
+  else review[k]={y:q.y,m:q.m,d:q.d,ok:0};
+  save(LS.review,review);
+}
 function renderSaveBtn(){
-  const inList=!!review[keyOf(cur.y,cur.m,cur.d)];
+  const inList=!!review[keyOf(q.y,q.m,q.d)];
   el.saveBtn.textContent=inList?"Togli da ripassare":"Aggiungi a ripassare";
   el.saveBtn.classList.remove("hidden");
 }
 
-/* ========== Flussi ========== */
-function nextDate(){
-  clearAdvance(); setCardColor(null);
-  cur=pick();
-  el.resultOut.innerHTML=""; el.saveBtn.classList.add("hidden");
-  showDate(); renderCounts();
-  if(mode==="training"){ state="shown"; el.timer.textContent=""; }
-  if(mode==="quiz"){ state="asking"; startTimer(); }
-  renderBar(); renderStats();
+/* ================= Pratica ================= */
+function practiceNext(){
+  setCardColor(null); q=makeQuestion(); state="shown";
+  el.resultOut.innerHTML=""; el.saveBtn.classList.add("hidden"); el.timer.textContent="";
+  renderQuestion(); renderCounts(); renderBar();
 }
-
-function reveal(){
+function practiceReveal(){
   state="revealed";
-  const w=weekday(cur.y,cur.m,cur.d);
-  el.resultOut.innerHTML=`<div class="answer">${G[w]}</div>`+
-    (isLeap(cur.y)?`<div class="leap">bisestile</div>`:"")+stepsHTML(cur.y,cur.m,cur.d);
+  el.resultOut.innerHTML=`<div class="answer">${G[q.answer]}</div>`+
+    (isLeap(q.y)?`<div class="leap">bisestile</div>`:"")+stepsHTML(q.y,q.m,q.d);
   renderSaveBtn(); renderBar();
 }
 
+/* ================= Quiz ================= */
+function quizNext(){
+  clearPending(); setCardColor(null);
+  q=makeQuestion(); state="asking";
+  el.resultOut.innerHTML=""; el.saveBtn.classList.add("hidden");
+  renderQuestion(); renderCounts();
+  qStart=stepStart=now();
+  if(qMode()==="free") startElapsed();
+  renderBar();
+}
+
 function answer(i){
-  if(mode!=="quiz"||state!=="asking") return;
-  const t=tStart?(performance.now()-tStart)/1000:NaN;
-  stopTimer(); el.timer.textContent=fmtS(t)+" s";
-  const w=weekday(cur.y,cur.m,cur.d), ok=(i===w), k=keyOf(cur.y,cur.m,cur.d);
-
-  sess.n++;
-  if(ok){
-    sess.ok++; sess.streak++; sess.best=Math.max(sess.best,sess.streak); sess.times.push(t);
-    times.push(t); if(times.length>5000) times=times.slice(-5000); save(LS.times,times);
-    if(review[k]){ review[k].ok=(review[k].ok||0)+1; if(review[k].ok>=2) delete review[k]; save(LS.review,review); }
-  }else{
-    sess.streak=0;
-    wrongTot++; save(LS.wrongTot,wrongTot);
-    review[k]={y:cur.y,m:cur.m,d:cur.d,ok:0}; save(LS.review,review);
-    errLog.push({ts:Date.now(),y:cur.y,m:cur.m,d:cur.d,chosen:i,correct:w,t});
-    if(errLog.length>20) errLog=errLog.slice(-20); save(LS.log,errLog);
+  if(!isQuiz()||state!=="asking") return;
+  const tNow=now();
+  if(q.t==="guided"){
+    const k=STEP_KEYS[q.i];
+    if(i===q.vals[k]){
+      q.stepTimes.push((tNow-stepStart)/1000); q.i++; stepStart=tNow;
+      if(q.i<4){ renderSteps(); setGrid(q.i<3?"nums":"days"); return; }
+      return finish(true,i,(tNow-qStart)/1000);
+    }
+    return finish(false,i,(tNow-qStart)/1000,k);
   }
+  finish(i===q.answer,i,(tNow-qStart)/1000);
+}
 
-  setCardColor(ok?"ok":"bad");
-  state="answered";
+function finish(ok,chosen,t,wrongStep){
+  if(qMode()==="sprint") return sprintAnswer(ok,chosen,t,wrongStep);
+
+  stopTick(); el.timer.textContent=fmtS(t)+" s";
+  const s=stats[q.t];
+  sess.n++;
+  if(ok){ sess.ok++; sess.streak++; sess.best=Math.max(sess.best,sess.streak); sess.times.push(t); s.times.push(t); if(s.times.length>5000) s.times=s.times.slice(-5000); }
+  else { sess.streak=0; s.wrong++; }
+
+  if(q.t==="guided"){
+    q.stepTimes.forEach((st,j)=>{ const a=s.steps[STEP_KEYS[j]].t; a.push(st); if(a.length>5000) a.splice(0,a.length-5000); });
+    if(!ok){ s.steps[wrongStep].w++; s.log.push({ts:Date.now(),y:q.y,m:q.m,d:q.d,step:wrongStep,chosen,correct:q.vals[wrongStep]}); }
+  }else if(!ok){
+    s.log.push(q.t==="odd" ? {ts:Date.now(),yy:q.yy,chosen,correct:q.answer,t}
+                           : {ts:Date.now(),y:q.y,m:q.m,d:q.d,chosen,correct:q.answer,t});
+  }
+  if(s.log.length>20) s.log=s.log.slice(-20);
+  saveStats(q.t); reviewUpdate(ok);
+
+  setCardColor(ok?"ok":"bad"); state="answered";
   const showSteps=!ok||settings.explainOk;
-  el.resultOut.innerHTML=`<div class="answer">${ok?"Corretto":"Errato"} · ${G[w]}</div>`+
-    (!ok?`<div class="leap">hai risposto ${G[i]}</div>`:"")+
-    (isLeap(cur.y)?`<div class="leap">bisestile</div>`:"")+
-    (showSteps?stepsHTML(cur.y,cur.m,cur.d):"");
+  if(q.t==="odd"){
+    el.resultOut.innerHTML=`<div class="answer">${ok?"Corretto":"Errato"} · X = ${q.answer}</div>`+
+      (!ok?`<div class="leap">hai risposto ${chosen}</div>`:"")+(showSteps?oddHTML(q.yy):"");
+  }else if(q.t==="guided"){
+    if(!ok) renderSteps(q.i);
+    const f=v=>wrongStep==="R"?G[v]:v;
+    el.resultOut.innerHTML=`<div class="answer">${ok?"Corretto":"Errato"} · ${G[q.answer]}</div>`+
+      (!ok?`<div class="leap">${wrongStep==="R"?"giorno":wrongStep}: hai risposto ${f(chosen)}, era ${f(q.vals[wrongStep])}</div>`:"")+
+      (showSteps?stepsHTML(q.y,q.m,q.d,wrongStep):"");
+  }else{
+    el.resultOut.innerHTML=`<div class="answer">${ok?"Corretto":"Errato"} · ${G[q.answer]}</div>`+
+      (!ok?`<div class="leap">hai risposto ${G[chosen]}</div>`:"")+
+      (isLeap(q.y)?`<div class="leap">bisestile</div>`:"")+(showSteps?stepsHTML(q.y,q.m,q.d):"");
+  }
   renderCounts(); renderStats(); renderBar();
-  if(ok && settings.autoNext && !settings.explainOk) advanceTimer=setTimeout(nextDate,700);
+  if(ok && settings.autoNext && !settings.explainOk) pending=setTimeout(quizNext,700);
+}
+
+/* ================= Sprint ================= */
+function sprintStart(){
+  const t=qType();
+  sprint={dur:settings.dur[t], end:now()+settings.dur[t]*1000, score:0, ok:0, wrong:0, thr:bonusThreshold(t)};
+  el.score.classList.remove("hidden"); el.score.textContent="0 pt";
+  stopTick();
+  tick=setInterval(()=>{
+    const rem=(sprint.end-now())/1000;
+    el.timer.textContent=fmtClock(rem);
+    if(rem<=0) sprintEnd();
+  },100);
+  el.timer.textContent=fmtClock(sprint.dur);
+  quizNext();
+}
+function sprintAnswer(ok,chosen,t,wrongStep){
+  if(ok){ sprint.ok++; sprint.score+= t<sprint.thr?2:1; }
+  else { sprint.wrong++; sprint.score-=1; }
+  reviewUpdate(ok);
+  el.score.textContent=`${sprint.score} pt`;
+  setCardColor(ok?"ok":"bad"); state="feedback";
+  if(!ok){
+    const txt = q.t==="odd" ? `X = ${q.answer}` : q.t==="guided"
+      ? `${wrongStep==="R"?"Giorno":wrongStep} = ${wrongStep==="R"?G[q.vals[wrongStep]]:q.vals[wrongStep]}` : G[q.answer];
+    el.resultOut.innerHTML=`<div class="answer">${txt}</div>`;
+  }
+  renderCounts();
+  pending=setTimeout(()=>{ if(sprint && now()<sprint.end) quizNext(); }, ok?250:900);
+}
+function sprintEnd(){
+  if(!sprint) return;
+  stopTick(); clearPending(); el.timer.textContent="0:00";
+  const key=sprintKey(), r=sprintRec[key]||{best:null,hist:[]};
+  const isRecord = r.best===null || sprint.score>r.best;
+  r.hist=arr(r.hist); r.hist.push({ts:Date.now(),score:sprint.score,ok:sprint.ok,wrong:sprint.wrong});
+  if(r.hist.length>200) r.hist=r.hist.slice(-200);
+  if(isRecord) r.best=sprint.score;
+  sprintRec[key]=r; save(LS.sprint,sprintRec);
+
+  state="done"; setCardColor(null);
+  el.dateOut.classList.add("idle"); el.stepsOut.innerHTML="";
+  el.dateOut.innerHTML=`Tempo scaduto`;
+  el.resultOut.innerHTML=`<div class="answer" style="font-size:44px">${sprint.score} punti</div>
+    <div class="leap">${sprint.ok} giuste · ${sprint.wrong} errori</div>
+    <div class="answer" style="font-size:20px">${isRecord&&r.hist.length>1?"Nuovo record!":`Record: ${r.best}`}</div>`;
+  sprint=null;
+  renderBar(); renderStats();
 }
 
 function toIdle(){
-  clearAdvance(); stopTimer(); setCardColor(null);
-  state="idle"; cur=null;
-  el.timer.textContent=""; el.resultOut.innerHTML=""; el.saveBtn.classList.add("hidden");
-  el.dateOut.classList.add("idle");
-  el.dateOut.textContent="Il timer parte quando appare la data";
-  renderCounts(); renderBar(); renderStats();
+  clearPending(); stopTick(); setCardColor(null);
+  sprint=null; q=null; state="idle"; sess=newSess();
+  el.score.classList.add("hidden");
+  renderOpts(); renderIdle(); renderCounts(); renderBar(); renderStats();
 }
 
+/* ================= Navigazione ================= */
 function setMode(m){
   mode=m;
-  document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));
-  clearAdvance(); stopTimer(); setCardColor(null);
-  el.timer.textContent="";
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("active",b.dataset.mode===m));
+  clearPending(); stopTick(); setCardColor(null); sprint=null;
+  el.timer.textContent=""; el.score.classList.add("hidden");
   const isV=(m==="verify");
-  el.viewDate.classList.toggle("hidden",isV);
+  el.viewMain.classList.toggle("hidden",isV);
   el.viewVerify.classList.toggle("hidden",!isV);
   el.srcRow.classList.toggle("hidden",isV);
+  renderOpts();
   if(isV){ el.verifyOut.innerHTML=""; renderBar(); renderStats(); setTimeout(()=>el.verifyIn.focus(),0); return; }
-  if(m==="quiz") toIdle(); else nextDate();
+  if(m==="quiz") toIdle(); else practiceNext();
 }
-
 function bigAction(){
-  if(mode==="training"){ state==="revealed"?nextDate():reveal(); return; }
-  if(mode==="quiz" && state!=="asking") nextDate();
+  if(mode==="practice"){ state==="revealed"?practiceNext():practiceReveal(); return; }
+  if(!isQuiz()) return;
+  if(state==="idle"||state==="done"){ qMode()==="sprint"?sprintStart():quizNext(); return; }
+  if(state==="answered") quizNext();
 }
 
-/* ========== Verifica ========== */
+/* ================= Verifica ================= */
 function parseDate(s){
   const d8=(s||"").replace(/\D/g,"");
   if(d8.length!==8) return null;
@@ -484,89 +711,87 @@ function parseDate(s){
   if(y<1||m<1||m>12||d<1||d>dim(y,m)) return null;
   return {y,m,d};
 }
-function doVerify(){
-  const p=parseDate(el.verifyIn.value);
-  if(!p){ el.verifyOut.innerHTML=el.verifyIn.value.replace(/\D/g,"").length===8?`<div class="leap">Data non valida</div>`:""; return; }
-  const w=weekday(p.y,p.m,p.d);
-  el.verifyOut.innerHTML=`<div class="answer">${G[w]}</div><div class="leap">${isLeap(p.y)?"bisestile":"non bisestile"}</div>`+stepsHTML(p.y,p.m,p.d);
-}
 el.verifyIn.addEventListener("input",()=>{
   const d=el.verifyIn.value.replace(/\D/g,"").slice(0,8);
   const out=d.length<=2?d:d.length<=4?d.slice(0,2)+"/"+d.slice(2):d.slice(0,2)+"/"+d.slice(2,4)+"/"+d.slice(4);
   if(el.verifyIn.value!==out) el.verifyIn.value=out;
-  doVerify();   // risultato appena la data è completa
+  const p=parseDate(out);
+  if(!p){ el.verifyOut.innerHTML=d.length===8?`<div class="leap">Data non valida</div>`:""; return; }
+  el.verifyOut.innerHTML=`<div class="answer">${G[weekday(p.y,p.m,p.d)]}</div><div class="leap">${isLeap(p.y)?"bisestile":"non bisestile"}</div>`+stepsHTML(p.y,p.m,p.d);
 });
 
-/* ========== Impostazioni ========== */
+/* ================= Impostazioni ================= */
 function applyRange(min,max){
   min=Math.min(9999,Math.max(1,Math.round(+min||1)));
   max=Math.min(9999,Math.max(1,Math.round(+max||9999)));
   if(min>max) [min,max]=[max,min];
   settings.min=min; settings.max=max; saveSettings();
   el.minY.value=min; el.maxY.value=max;
-  document.querySelectorAll("#presets .chip").forEach(c=>
-    c.classList.toggle("active",+c.dataset.min===min && +c.dataset.max===max));
+  document.querySelectorAll("#presets .chip").forEach(c=>c.classList.toggle("active",+c.dataset.min===min&&+c.dataset.max===max));
 }
 el.minY.addEventListener("change",()=>applyRange(el.minY.value,el.maxY.value));
 el.maxY.addEventListener("change",()=>applyRange(el.minY.value,el.maxY.value));
 document.querySelectorAll("#presets .chip").forEach(c=>c.addEventListener("click",()=>applyRange(c.dataset.min,c.dataset.max)));
-
-el.fmtNum.addEventListener("change",()=>{ settings.fmtNum=el.fmtNum.checked; saveSettings(); if(cur) showDate(); });
+el.fmtNum.addEventListener("change",()=>{ settings.fmtNum=el.fmtNum.checked; saveSettings(); if(q&&q.t!=="odd"&&state!=="idle"&&state!=="done") el.dateOut.textContent=fmtDate(q.y,q.m,q.d); });
 el.autoNext.addEventListener("change",()=>{ settings.autoNext=el.autoNext.checked; saveSettings(); });
 el.explainOk.addEventListener("change",()=>{ settings.explainOk=el.explainOk.checked; saveSettings(); });
-el.settingsBtn.addEventListener("click",()=>{
-  el.settings.classList.toggle("open"); el.settingsBtn.classList.toggle("active");
+[["durData","data"],["durGuided","guided"],["durOdd","odd"]].forEach(([id,t])=>{
+  el[id].addEventListener("change",()=>{
+    const v=Math.min(900,Math.max(10,Math.round(+el[id].value||settings.dur[t])));
+    settings.dur[t]=v; el[id].value=v; saveSettings();
+    if(isQuiz()&&state==="idle"){ renderIdle(); renderStats(); }
+  });
 });
+el.settingsBtn.addEventListener("click",()=>{ el.settings.classList.toggle("open"); el.settingsBtn.classList.toggle("active"); });
 $("clearReview").addEventListener("click",()=>{
-  if(!reviewCount()||!confirm("Svuotare la lista da ripassare?")) return;
-  review={}; save(LS.review,review); settings.src="range"; saveSettings(); renderCounts();
+  if(!Object.keys(review).length&&!Object.keys(reviewYears).length) return;
+  if(!confirm("Svuotare le liste da ripassare (date e anni)?")) return;
+  review={}; reviewYears={}; save(LS.review,review); save(LS.reviewYears,reviewYears);
+  settings.src="range"; saveSettings(); renderCounts();
 });
 
-/* ========== Eventi ========== */
-document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+/* ================= Eventi ================= */
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+el.qModeSeg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ settings.qMode=b.dataset.v; saveSettings(); toIdle(); }));
+el.qTypeSeg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ settings.qType=b.dataset.v; saveSettings(); toIdle(); }));
 el.srcRow.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
   if(settings.src===c.dataset.src) return;
   settings.src=c.dataset.src; saveSettings(); renderCounts();
-  if(mode==="training"||(mode==="quiz"&&state!=="idle")) nextDate();
+  if(mode==="practice") practiceNext();
+  else if(isQuiz()&&qMode()==="free"&&state!=="idle") quizNext();
 }));
 el.bigBtn.addEventListener("click",bigAction);
-el.skipBtn.addEventListener("click",()=>{ if(state==="asking") nextDate(); });
+el.skipBtn.addEventListener("click",()=>{ if(state==="asking"&&qMode()==="free") quizNext(); });
 el.saveBtn.addEventListener("click",()=>{
-  const k=keyOf(cur.y,cur.m,cur.d);
-  if(review[k]) delete review[k]; else review[k]={y:cur.y,m:cur.m,d:cur.d,ok:0};
+  const k=keyOf(q.y,q.m,q.d);
+  if(review[k]) delete review[k]; else review[k]={y:q.y,m:q.m,d:q.d,ok:0};
   save(LS.review,review); renderSaveBtn(); renderCounts();
-});
-$("resetStats").addEventListener("click",()=>{
-  if(!confirm("Azzerare tempi e log errori? (la lista da ripassare resta)")) return;
-  times=[]; errLog=[]; wrongTot=0;
-  save(LS.times,times); save(LS.log,errLog); save(LS.wrongTot,0);
-  renderStats();
 });
 
 // Tastiera (PC): 0–6 = risposta, Invio/Spazio = pulsante principale
 document.addEventListener("keydown",e=>{
   if(e.target.tagName==="INPUT") return;
-  if(mode==="quiz"&&state==="asking"&&/^[0-6]$/.test(e.key)){ answer(+e.key); return; }
+  if(isQuiz()&&state==="asking"&&/^[0-6]$/.test(e.key)){ answer(+e.key); return; }
   if(e.key==="Enter"||e.key===" "){
-    if(mode==="verify"||(mode==="quiz"&&state==="asking")) return;
+    if(mode==="verify"||(isQuiz()&&(state==="asking"||state==="feedback"))) return;
     e.preventDefault(); bigAction();
   }
 });
 
-/* ========== Init ========== */
+/* ================= Init ================= */
 (function init(){
-  [0,1,2,3,4,5,6].forEach(i=>{
+  for(let i=0;i<7;i++){
     const b=document.createElement("button");
     b.className="day"+(i===0?" wide":"");
-    b.innerHTML=`<span class="n">${i}</span>${G[i]}`;
     b.addEventListener("click",()=>answer(i));
     el.grid.appendChild(b);
-  });
+  }
+  setGrid("days");
   applyRange(settings.min,settings.max);
-  el.fmtNum.checked=settings.fmtNum;
-  el.autoNext.checked=settings.autoNext;
-  el.explainOk.checked=settings.explainOk;
-  setMode("training");
+  el.fmtNum.checked=settings.fmtNum; el.autoNext.checked=settings.autoNext; el.explainOk.checked=settings.explainOk;
+  el.durData.value=settings.dur.data; el.durGuided.value=settings.dur.guided; el.durOdd.value=settings.dur.odd;
+  sess=newSess();
+  setMode("practice");
   if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 })();
 </script>
