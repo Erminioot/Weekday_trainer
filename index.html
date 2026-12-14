@@ -38,6 +38,7 @@
     font-weight:800;font-size:15px;cursor:pointer}
   .seg button.active{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15)}
   .seg.sm button{padding:6px 4px;font-size:14px}
+  .seg button:disabled{opacity:.35;cursor:not-allowed}
   .iconBtn{border:1px solid var(--btnLine);background:var(--btn);border-radius:12px;
     width:44px;height:42px;font-size:20px;cursor:pointer}
   .iconBtn.active{background:var(--accent);color:var(--accentFg);border-color:var(--accent)}
@@ -94,7 +95,9 @@
   .step.done{color:var(--okLine);border-color:var(--okLine)}
   .step.wrong{color:var(--badLine);border-color:var(--badLine)}
 
-  #verifyIn{width:100%;max-width:260px;text-align:center;font-size:22px;padding:12px}
+  .verifyRow{display:flex;gap:8px;justify-content:center;align-items:stretch}
+  #verifyIn{flex:1;min-width:0;max-width:240px;text-align:center;font-size:22px;padding:12px}
+  #verifyClear{font-size:16px;padding:0 16px}
 
   .statsGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:15px}
   .statsGrid div{display:flex;justify-content:space-between}
@@ -213,7 +216,10 @@
       </div>
 
       <div id="viewVerify" class="hidden" style="margin:auto 0">
-        <input id="verifyIn" type="text" inputmode="numeric" placeholder="gg/mm/aaaa" autocomplete="off">
+        <div class="verifyRow">
+          <input id="verifyIn" type="text" inputmode="numeric" placeholder="gg/mm/aaaa" autocomplete="off">
+          <button class="small" id="verifyClear" type="button">Clear</button>
+        </div>
         <div id="verifyOut"></div>
       </div>
     </section>
@@ -260,8 +266,8 @@ function oddSteps(yy){
 function fsSteps(y,m,d){
   const o=oddSteps(y%100), c=Math.floor(y/100), Y=CENT[c%4];
   const leap=isLeap(y), Z=MONTH[m-1]+((leap&&m<=2)?1:0);
-  const sum=o.X+Y+Z, S=mod7(sum);
-  return {...o,c,Y,leap,Z,sum,S,first:S||7,R:mod7(d-S)};
+  const XY=mod7(o.X+Y), sum=o.X+Y+Z, S=mod7(sum);
+  return {...o,c,Y,XY,leap,Z,sum,S,first:S||7,R:mod7(d-S)};
 }
 function oddLine(o,hl){
   return `<div class="${hl?"hl":""}"><b>Anno ${pad2(o.yy)}</b>: ${o.odd1?`dispari +11 = ${o.a}`:"pari"} → ÷2 = ${o.h}
@@ -271,9 +277,9 @@ function stepsHTML(y,m,d,hl){
   const s=fsSteps(y,m,d);
   return `<div class="explain">
     ${oddLine(s,hl==="X")}
-    <div class="${hl==="Y"?"hl":""}"><b>Secolo ${s.c}</b> → <b>Y = ${s.Y}</b></div>
-    <div class="${hl==="Z"?"hl":""}"><b>${cap(MESI[m-1])}</b>${(m<=2&&s.leap)?" (bisestile)":""} → <b>Z = ${s.Z}</b></div>
-    <div>${s.X}+${s.Y}+${s.Z} = ${s.sum} ≡ ${s.S} → prima domenica il <b>${s.first}</b></div>
+    <div class="${hl==="XY"?"hl":""}"><b>Secolo ${s.c}</b> → <b>Y = ${s.Y}</b> · X+Y = ${s.X}+${s.Y} = ${s.X+s.Y} ≡ <b>${s.XY}</b></div>
+    <div class="${hl==="S"?"hl":""}"><b>${cap(MESI[m-1])}</b>${(m<=2&&s.leap)?" (bisestile)":""} → <b>Z = ${s.Z}</b> · ${s.XY}+${s.Z} = ${s.XY+s.Z} ≡ <b>${s.S}</b></div>
+    <div>Prima domenica il <b>${s.first}</b></div>
     <div class="${hl==="R"?"hl":""}"><b>Risultato</b>: ${d} − ${s.S} = ${d-s.S} ≡ ${s.R} → <b>${G[s.R]}</b></div>
   </div>`;
 }
@@ -289,7 +295,7 @@ const LS={
   settings:"dd_settings_v2", review:"dd_review_v2", reviewYears:"wt_review_years_v1",
   // tipo "data": chiavi della versione precedente, per non perdere lo storico
   dataTimes:"doomsday_quiz_times_correct_v3", dataLog:"doomsday_quiz_error_log_v1", dataWrong:"dd_wrong_total_v2",
-  odd:"wt_stats_odd_v1", guided:"wt_stats_guided_v1", sprint:"wt_sprint_v1"
+  odd:"wt_stats_odd_v1", guided:"wt_stats_guided_v2", sprint:"wt_sprint_v1"
 };
 
 const settings=Object.assign({
@@ -303,8 +309,9 @@ let review=load(LS.review,{}); if(!review||typeof review!=="object"||Array.isArr
 let reviewYears=load(LS.reviewYears,{}); if(!reviewYears||typeof reviewYears!=="object"||Array.isArray(reviewYears)) reviewYears={};
 
 // Statistiche quiz libero, separate per tipo
-const STEP_KEYS=["X","Y","Z","R"];
-const emptyGuided=()=>({times:[],wrong:0,log:[],steps:{X:{t:[],w:0},Y:{t:[],w:0},Z:{t:[],w:0},R:{t:[],w:0}}});
+const STEP_KEYS=["X","XY","S","R"];
+const STEP_LABEL={X:"X",XY:"X+Y",S:"X+Y+Z",R:"R"};
+const emptyGuided=()=>({times:[],wrong:0,log:[],steps:{X:{t:[],w:0},XY:{t:[],w:0},S:{t:[],w:0},R:{t:[],w:0}}});
 const stats={
   data:{times:nums(load(LS.dataTimes,[])), wrong:Number(load(LS.dataWrong,0))||0, log:arr(load(LS.dataLog,[]))},
   odd:Object.assign({times:[],wrong:0,log:[]}, load(LS.odd,{})),
@@ -396,7 +403,7 @@ function makeQuestion(){
   const p=pickDate();
   if(t==="data") return {t,...p,answer:weekday(p.y,p.m,p.d)};
   const s=fsSteps(p.y,p.m,p.d);
-  return {t,...p,vals:{X:s.X,Y:s.Y,Z:s.Z,R:s.R},i:0,stepTimes:[],answer:s.R};
+  return {t,...p,vals:{X:s.X,XY:s.XY,S:s.S,R:s.R},i:0,stepTimes:[],answer:s.R};
 }
 
 /* ================= Render ================= */
@@ -420,7 +427,10 @@ function renderCounts(){
 function renderOpts(){
   el.quizOpts.classList.toggle("hidden",!isQuiz());
   el.qModeSeg.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.v===qMode()));
-  el.qTypeSeg.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.v===qType()));
+  el.qTypeSeg.querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.v===qType());
+    b.disabled = qMode()==="sprint" && b.dataset.v==="guided";
+  });
 }
 function setCardColor(c){ el.mainCard.classList.remove("ok","bad"); if(c) el.mainCard.classList.add(c); }
 
@@ -455,9 +465,8 @@ function renderQuestion(){
   setGrid(q.i<3?"nums":"days");
 }
 function renderSteps(wrongIdx){
-  const labels={X:"X",Y:"Y",Z:"Z",R:"Giorno"};
   el.stepsOut.innerHTML=`<div class="steps">${STEP_KEYS.map((k,i)=>{
-    let cls="step", txt=labels[k];
+    let cls="step", txt=STEP_LABEL[k];
     if(i<q.i){ cls+=" done"; txt+=` ${k==="R"?GS[q.vals[k]]:q.vals[k]}`; }
     else if(i===wrongIdx){ cls+=" wrong"; }
     else if(i===q.i && wrongIdx===undefined) cls+=" cur";
@@ -511,14 +520,14 @@ function renderStats(){
   if(t==="guided"){
     html+=`<div class="statsHead"><span>Per passaggio</span></div>
       <table class="st"><tr><th>Passo</th><th>Mediana</th><th>Ult. 20</th><th>Errori</th></tr>
-      ${STEP_KEYS.map(k=>{ const st=s.steps[k]; return `<tr><td>${k==="R"?"Giorno":k}</td>
+      ${STEP_KEYS.map(k=>{ const st=s.steps[k]; return `<tr><td>${STEP_LABEL[k]}</td>
         <td>${fmtS(median(st.t))}</td><td>${fmtS(mean(st.t.slice(-20)))}</td><td>${st.w}</td></tr>`; }).join("")}</table>`;
   }
   html+=`<details><summary>Errori recenti (${s.log.length})</summary>${
     s.log.length ? s.log.slice().reverse().map(e=>{
       if(t==="odd") return `<div class="errItem"><span>’${pad2(e.yy)} · ${e.chosen} → <b>${e.correct}</b></span><span>${fmtS(e.t)} s</span></div>`;
       const d=`${pad2(e.d)}/${pad2(e.m)}/${e.y}`;
-      if(t==="guided"){ const f=v=>e.step==="R"?GS[v]:v; return `<div class="errItem"><span>${d} · ${e.step==="R"?"Giorno":e.step}: ${f(e.chosen)} → <b>${f(e.correct)}</b></span></div>`; }
+      if(t==="guided"){ const f=v=>e.step==="R"?GS[v]:v; return `<div class="errItem"><span>${d} · ${STEP_LABEL[e.step]||e.step}: ${f(e.chosen)} → <b>${f(e.correct)}</b></span></div>`; }
       return `<div class="errItem"><span>${d} · ${GS[e.chosen]} → <b>${GS[e.correct]}</b></span><span>${fmtS(e.t)} s</span></div>`;
     }).join("") : `<div class="errItem" style="color:var(--muted)">Nessun errore.</div>`
   }</details>`;
@@ -616,7 +625,7 @@ function finish(ok,chosen,t,wrongStep){
     if(!ok) renderSteps(q.i);
     const f=v=>wrongStep==="R"?G[v]:v;
     el.resultOut.innerHTML=`<div class="answer">${ok?"Corretto":"Errato"} · ${G[q.answer]}</div>`+
-      (!ok?`<div class="leap">${wrongStep==="R"?"giorno":wrongStep}: hai risposto ${f(chosen)}, era ${f(q.vals[wrongStep])}</div>`:"")+
+      (!ok?`<div class="leap">${STEP_LABEL[wrongStep]}: hai risposto ${f(chosen)}, era ${f(q.vals[wrongStep])}</div>`:"")+
       (showSteps?stepsHTML(q.y,q.m,q.d,wrongStep):"");
   }else{
     el.resultOut.innerHTML=`<div class="answer">${ok?"Corretto":"Errato"} · ${G[q.answer]}</div>`+
@@ -649,7 +658,7 @@ function sprintAnswer(ok,chosen,t,wrongStep){
   setCardColor(ok?"ok":"bad"); state="feedback";
   if(!ok){
     const txt = q.t==="odd" ? `X = ${q.answer}` : q.t==="guided"
-      ? `${wrongStep==="R"?"Giorno":wrongStep} = ${wrongStep==="R"?G[q.vals[wrongStep]]:q.vals[wrongStep]}` : G[q.answer];
+      ? `${STEP_LABEL[wrongStep]} = ${wrongStep==="R"?G[q.vals[wrongStep]]:q.vals[wrongStep]}` : G[q.answer];
     el.resultOut.innerHTML=`<div class="answer">${txt}</div>`;
   }
   renderCounts();
@@ -720,6 +729,12 @@ el.verifyIn.addEventListener("input",()=>{
   el.verifyOut.innerHTML=`<div class="answer">${G[weekday(p.y,p.m,p.d)]}</div><div class="leap">${isLeap(p.y)?"bisestile":"non bisestile"}</div>`+stepsHTML(p.y,p.m,p.d);
 });
 
+// Clear: il pointerdown non toglie il focus all'input, così la tastiera resta aperta
+const verifyClear=$("verifyClear");
+verifyClear.addEventListener("pointerdown",e=>e.preventDefault());
+verifyClear.addEventListener("mousedown",e=>e.preventDefault());
+verifyClear.addEventListener("click",()=>{ el.verifyIn.value=""; el.verifyOut.innerHTML=""; el.verifyIn.focus(); });
+
 /* ================= Impostazioni ================= */
 function applyRange(min,max){
   min=Math.min(9999,Math.max(1,Math.round(+min||1)));
@@ -752,7 +767,11 @@ $("clearReview").addEventListener("click",()=>{
 
 /* ================= Eventi ================= */
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
-el.qModeSeg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ settings.qMode=b.dataset.v; saveSettings(); toIdle(); }));
+el.qModeSeg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  settings.qMode=b.dataset.v;
+  if(settings.qMode==="sprint"&&settings.qType==="guided") settings.qType="data";   // Guidata solo in Libero
+  saveSettings(); toIdle();
+}));
 el.qTypeSeg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ settings.qType=b.dataset.v; saveSettings(); toIdle(); }));
 el.srcRow.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
   if(settings.src===c.dataset.src) return;
@@ -790,6 +809,7 @@ document.addEventListener("keydown",e=>{
   applyRange(settings.min,settings.max);
   el.fmtNum.checked=settings.fmtNum; el.autoNext.checked=settings.autoNext; el.explainOk.checked=settings.explainOk;
   el.durData.value=settings.dur.data; el.durGuided.value=settings.dur.guided; el.durOdd.value=settings.dur.odd;
+  if(settings.qMode==="sprint"&&settings.qType==="guided") settings.qType="data";
   sess=newSess();
   setMode("practice");
   if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
