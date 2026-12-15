@@ -66,6 +66,7 @@
 
   #quizOpts{display:flex;gap:8px}
   #quizOpts .seg:first-child{flex:0 0 42%}
+  #oddOpts{display:flex}
 
   #mainCard{transition:background-color .12s,border-color .12s;text-align:center;
     min-height:170px;display:flex;flex-direction:column}
@@ -135,7 +136,7 @@
     .app{min-height:auto;padding:30px 12px;gap:10px}
     header{padding:0}
     main{display:contents}
-    #settings{order:1} #quizOpts{order:1} #mainCard{order:1}
+    #settings{order:1} #quizOpts{order:1} #oddOpts{order:1} #mainCard{order:1}
     .bar{order:2;position:static;border-top:0;padding:0}
     #statsCard{order:3}
   }
@@ -195,6 +196,13 @@
         <button data-v="data">Data</button>
         <button data-v="guided">Guidata</button>
         <button data-v="odd">Odd+11</button>
+      </div>
+    </div>
+
+    <div id="oddOpts" class="hidden">
+      <div class="seg sm" id="oddRangeSeg">
+        <button data-v="99">Anni 00–99</button>
+        <button data-v="27">Anni 00–27</button>
       </div>
     </div>
 
@@ -283,7 +291,12 @@ function stepsHTML(y,m,d,hl){
     <div class="${hl==="R"?"hl":""}"><b>Risultato</b>: ${d} − ${s.S} = ${d-s.S} ≡ ${s.R} → <b>${G[s.R]}</b></div>
   </div>`;
 }
-const oddHTML = yy => `<div class="explain">${oddLine(oddSteps(yy))}</div>`;
+function leapLine(yy){
+  const L=yy-yy%4, j=yy%4, base=mod7(2*(L/4)), X=mod7(base-j);
+  return j===0 ? `<div><b>’${pad2(yy)}</b> bisestile → <b>X = ${X}</b></div>`
+    : `<div><b>’${pad2(yy)}</b> = ${pad2(L)} + ${j} → ${base} − ${j} = ${base-j}${base-j<0?` ≡ ${X}`:""} → <b>X = ${X}</b></div>`;
+}
+const oddHTML = yy => `<div class="explain">${yy<28?leapLine(yy):""}${oddLine(oddSteps(yy))}</div>`;
 
 /* ================= Storage ================= */
 function load(k,def){ try{ const r=localStorage.getItem(k); return r===null?def:JSON.parse(r); }catch(e){ return def; } }
@@ -295,12 +308,12 @@ const LS={
   settings:"dd_settings_v2", review:"dd_review_v2", reviewYears:"wt_review_years_v1",
   // tipo "data": chiavi della versione precedente, per non perdere lo storico
   dataTimes:"doomsday_quiz_times_correct_v3", dataLog:"doomsday_quiz_error_log_v1", dataWrong:"dd_wrong_total_v2",
-  odd:"wt_stats_odd_v1", guided:"wt_stats_guided_v2", sprint:"wt_sprint_v1"
+  odd:"wt_stats_odd_v1", odd27:"wt_stats_odd27_v1", guided:"wt_stats_guided_v2", sprint:"wt_sprint_v1"
 };
 
 const settings=Object.assign({
   min:1900,max:2099,fmtNum:false,autoNext:true,explainOk:false,src:"range",
-  qMode:"free",qType:"data",dur:{data:180,guided:180,odd:60}
+  qMode:"free",qType:"data",oddRange:"99",dur:{data:180,guided:180,odd:60}
 }, load(LS.settings,{}));
 settings.dur=Object.assign({data:180,guided:180,odd:60},settings.dur||{});
 const saveSettings=()=>save(LS.settings,settings);
@@ -315,11 +328,13 @@ const emptyGuided=()=>({times:[],wrong:0,log:[],steps:{X:{t:[],w:0},XY:{t:[],w:0
 const stats={
   data:{times:nums(load(LS.dataTimes,[])), wrong:Number(load(LS.dataWrong,0))||0, log:arr(load(LS.dataLog,[]))},
   odd:Object.assign({times:[],wrong:0,log:[]}, load(LS.odd,{})),
+  odd27:Object.assign({times:[],wrong:0,log:[]}, load(LS.odd27,{})),
   guided:Object.assign(emptyGuided(), load(LS.guided,{}))
 };
 function saveStats(t){
   if(t==="data"){ save(LS.dataTimes,stats.data.times); save(LS.dataLog,stats.data.log); save(LS.dataWrong,stats.data.wrong); }
   if(t==="odd") save(LS.odd,stats.odd);
+  if(t==="odd27") save(LS.odd27,stats.odd27);
   if(t==="guided") save(LS.guided,stats.guided);
 }
 let sprintRec=load(LS.sprint,{}); if(!sprintRec||typeof sprintRec!=="object") sprintRec={};
@@ -351,15 +366,17 @@ const now=()=>performance.now();
 const isQuiz=()=>mode==="quiz";
 const qType=()=>settings.qType, qMode=()=>settings.qMode;
 const usesYears=()=>isQuiz()&&qType()==="odd";
-const reviewList=()=>usesYears()?reviewYears:review;
-const reviewCount=()=>Object.keys(reviewList()).length;
-const TYPE_NAME={data:"Data",guided:"Guidata",odd:"Odd+11"};
-const FALLBACK_THR={data:12,guided:15,odd:4};
+const reviewYearKeys=()=>Object.keys(reviewYears).filter(k=>!is27()||+k<28);
+const reviewCount=()=>usesYears()?reviewYearKeys().length:Object.keys(review).length;
+const TYPE_NAME={data:"Data",guided:"Guidata",odd:"Odd+11",odd27:"Odd+11 00–27"};
+const FALLBACK_THR={data:12,guided:15,odd:4,odd27:3};
+const is27=()=>qType()==="odd"&&settings.oddRange==="27";
+const statKey=()=>is27()?"odd27":qType();      // statistiche separate per 00–27
 function bonusThreshold(t){
   const ts=stats[t].times;
   return ts.length>=10?median(ts):FALLBACK_THR[t];
 }
-const sprintKey=()=>`${qType()}-${settings.dur[qType()]}`;
+const sprintKey=()=>`${statKey()}-${settings.dur[qType()]}`;
 
 function stopTick(){ clearInterval(tick); tick=null; }
 function clearPending(){ clearTimeout(pending); pending=null; }
@@ -386,24 +403,25 @@ function pickDate(){
 }
 function pickYear(){
   if(settings.src==="review"){
-    const keys=Object.keys(reviewYears);
+    const keys=reviewYearKeys();
     if(keys.length){
       let k=keys[randInt(0,keys.length-1)];
       if(keys.length>1) while(k===lastKey) k=keys[randInt(0,keys.length-1)];
       lastKey=k; return +k;
     }
   }
-  let yy=randInt(0,99);
-  while(String(yy)===lastKey) yy=randInt(0,99);
+  const top=settings.oddRange==="27"?27:99;
+  let yy=randInt(0,top);
+  while(String(yy)===lastKey) yy=randInt(0,top);
   lastKey=String(yy); return yy;
 }
 function makeQuestion(){
   const t=isQuiz()?qType():"data";
-  if(t==="odd"){ const yy=pickYear(); return {t,yy,answer:oddSteps(yy).X}; }
+  if(t==="odd"){ const yy=pickYear(); return {t,sk:statKey(),yy,answer:oddSteps(yy).X}; }
   const p=pickDate();
-  if(t==="data") return {t,...p,answer:weekday(p.y,p.m,p.d)};
+  if(t==="data") return {t,sk:t,...p,answer:weekday(p.y,p.m,p.d)};
   const s=fsSteps(p.y,p.m,p.d);
-  return {t,...p,vals:{X:s.X,XY:s.XY,S:s.S,R:s.R},i:0,stepTimes:[],answer:s.R};
+  return {t,sk:t,...p,vals:{X:s.X,XY:s.XY,S:s.S,R:s.R},i:0,stepTimes:[],answer:s.R};
 }
 
 /* ================= Render ================= */
@@ -426,6 +444,8 @@ function renderCounts(){
 }
 function renderOpts(){
   el.quizOpts.classList.toggle("hidden",!isQuiz());
+  $("oddOpts").classList.toggle("hidden",!(isQuiz()&&qType()==="odd"));
+  $("oddRangeSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.v===settings.oddRange));
   el.qModeSeg.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.v===qMode()));
   el.qTypeSeg.querySelectorAll("button").forEach(b=>{
     b.classList.toggle("active",b.dataset.v===qType());
@@ -477,11 +497,11 @@ function renderSteps(wrongIdx){
 function renderIdle(){
   el.dateOut.classList.add("idle"); el.stepsOut.innerHTML=""; el.resultOut.innerHTML="";
   el.saveBtn.classList.add("hidden"); el.timer.textContent="";
-  const t=qType();
+  const t=qType(), sk=statKey();
   if(qMode()==="sprint"){
     const rec=sprintRec[sprintKey()];
-    el.dateOut.innerHTML=`Sprint ${TYPE_NAME[t]} · ${fmtClock(settings.dur[t])}<br>
-      <span class="caption">+1 giusta · −1 sbagliata · +2 sotto ${fmtS(bonusThreshold(t))} s<br>
+    el.dateOut.innerHTML=`Sprint ${TYPE_NAME[sk]} · ${fmtClock(settings.dur[t])}<br>
+      <span class="caption">+1 giusta · −1 sbagliata · +2 sotto ${fmtS(bonusThreshold(sk))} s<br>
       Record: ${rec?rec.best:"—"}</span>`;
   }else{
     el.dateOut.textContent = t==="odd" ? "Il timer parte quando appare l'anno" : "Il timer parte quando appare la data";
@@ -494,12 +514,12 @@ function renderStats(){
   const c=el.statsCard;
   if(!isQuiz()){ c.classList.add("hidden"); return; }
   c.classList.remove("hidden");
-  const t=qType();
+  const t=qType(), sk=statKey();
 
   if(qMode()==="sprint"){
     const r=sprintRec[sprintKey()]||{best:0,hist:[]};
     const h=arr(r.hist), last5=h.slice(-5).map(x=>x.score);
-    c.innerHTML=`<div class="statsHead"><span>Sprint ${TYPE_NAME[t]} · ${settings.dur[t]} s</span>
+    c.innerHTML=`<div class="statsHead"><span>Sprint ${TYPE_NAME[sk]} · ${settings.dur[t]} s</span>
         <button class="small" id="resetStats">Reset</button></div>
       <div class="statsGrid">${statRow("Record",h.length?r.best:"—")}${statRow("Partite",h.length)}
         ${statRow("Media ult. 5",last5.length?mean(last5).toFixed(1):"—")}${statRow("Ultima",h.length?h[h.length-1].score:"—")}</div>
@@ -509,19 +529,19 @@ function renderStats(){
     return;
   }
 
-  const s=stats[t], tot=s.times.length+s.wrong;
+  const s=stats[sk], tot=s.times.length+s.wrong;
   let html=`<div class="statsHead"><span>Sessione</span></div>
     <div class="statsGrid">${statRow("Corrette",`${sess.ok}/${sess.n}`)}${statRow("Streak",sess.streak)}
       ${statRow("Media",fmtS(mean(sess.times)))}${statRow("Best streak",sess.best)}</div>
-    <div class="statsHead"><span>Storico ${TYPE_NAME[t]}</span><button class="small" id="resetStats">Reset</button></div>
+    <div class="statsHead"><span>Storico ${TYPE_NAME[sk]}</span><button class="small" id="resetStats">Reset</button></div>
     <div class="statsGrid">${statRow(t==="guided"?"Date ok":"Corrette",s.times.length)}${statRow("Precisione",tot?Math.round(100*s.times.length/tot)+"%":"—")}
       ${statRow("Media",fmtS(mean(s.times)))}${statRow("Mediana",fmtS(median(s.times)))}
-      ${statRow("Ultime 20",fmtS(mean(s.times.slice(-20))))}${statRow("Migliore",s.times.length?fmtS(Math.min(...s.times)):"—")}</div>`;
+      ${statRow("Ultime 20",fmtS(median(s.times.slice(-20))))}${statRow("Migliore",s.times.length?fmtS(Math.min(...s.times)):"—")}</div>`;
   if(t==="guided"){
     html+=`<div class="statsHead"><span>Per passaggio</span></div>
       <table class="st"><tr><th>Passo</th><th>Mediana</th><th>Ult. 20</th><th>Errori</th></tr>
       ${STEP_KEYS.map(k=>{ const st=s.steps[k]; return `<tr><td>${STEP_LABEL[k]}</td>
-        <td>${fmtS(median(st.t))}</td><td>${fmtS(mean(st.t.slice(-20)))}</td><td>${st.w}</td></tr>`; }).join("")}</table>`;
+        <td>${fmtS(median(st.t))}</td><td>${fmtS(median(st.t.slice(-20)))}</td><td>${st.w}</td></tr>`; }).join("")}</table>`;
   }
   html+=`<details><summary>Errori recenti (${s.log.length})</summary>${
     s.log.length ? s.log.slice().reverse().map(e=>{
@@ -533,9 +553,9 @@ function renderStats(){
   }</details>`;
   c.innerHTML=html;
   $("resetStats").onclick=()=>{
-    if(!confirm(`Azzerare lo storico ${TYPE_NAME[t]}? (le liste da ripassare restano)`)) return;
-    if(t==="guided") stats.guided=emptyGuided(); else { stats[t].times=[]; stats[t].wrong=0; stats[t].log=[]; }
-    saveStats(t); renderStats();
+    if(!confirm(`Azzerare lo storico ${TYPE_NAME[sk]}? (le liste da ripassare restano)`)) return;
+    if(sk==="guided") stats.guided=emptyGuided(); else { stats[sk].times=[]; stats[sk].wrong=0; stats[sk].log=[]; }
+    saveStats(sk); renderStats();
   };
 }
 
@@ -601,7 +621,7 @@ function finish(ok,chosen,t,wrongStep){
   if(qMode()==="sprint") return sprintAnswer(ok,chosen,t,wrongStep);
 
   stopTick(); el.timer.textContent=fmtS(t)+" s";
-  const s=stats[q.t];
+  const s=stats[q.sk];
   sess.n++;
   if(ok){ sess.ok++; sess.streak++; sess.best=Math.max(sess.best,sess.streak); sess.times.push(t); s.times.push(t); if(s.times.length>5000) s.times=s.times.slice(-5000); }
   else { sess.streak=0; s.wrong++; }
@@ -614,7 +634,7 @@ function finish(ok,chosen,t,wrongStep){
                            : {ts:Date.now(),y:q.y,m:q.m,d:q.d,chosen,correct:q.answer,t});
   }
   if(s.log.length>20) s.log=s.log.slice(-20);
-  saveStats(q.t); reviewUpdate(ok);
+  saveStats(q.sk); reviewUpdate(ok);
 
   setCardColor(ok?"ok":"bad"); state="answered";
   const showSteps=!ok||settings.explainOk;
@@ -639,7 +659,7 @@ function finish(ok,chosen,t,wrongStep){
 /* ================= Sprint ================= */
 function sprintStart(){
   const t=qType();
-  sprint={dur:settings.dur[t], end:now()+settings.dur[t]*1000, score:0, ok:0, wrong:0, thr:bonusThreshold(t)};
+  sprint={dur:settings.dur[t], end:now()+settings.dur[t]*1000, score:0, ok:0, wrong:0, thr:bonusThreshold(statKey())};
   el.score.classList.remove("hidden"); el.score.textContent="0 pt";
   stopTick();
   tick=setInterval(()=>{
@@ -773,6 +793,7 @@ el.qModeSeg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=
   saveSettings(); toIdle();
 }));
 el.qTypeSeg.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ settings.qType=b.dataset.v; saveSettings(); toIdle(); }));
+$("oddRangeSeg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ settings.oddRange=b.dataset.v; saveSettings(); toIdle(); }));
 el.srcRow.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
   if(settings.src===c.dataset.src) return;
   settings.src=c.dataset.src; saveSettings(); renderCounts();
