@@ -201,8 +201,8 @@
 
     <div id="oddOpts" class="hidden">
       <div class="seg sm" id="oddRangeSeg">
-        <button data-v="99">Anni 00–99</button>
-        <button data-v="27">Anni 00–27</button>
+        <button data-v="all">Tutti</button>
+        <button data-v="leap">Bisestili</button>
       </div>
     </div>
 
@@ -291,12 +291,16 @@ function stepsHTML(y,m,d,hl){
     <div class="${hl==="R"?"hl":""}"><b>Risultato</b>: ${d} − ${s.S} = ${d-s.S} ≡ ${s.R} → <b>${G[s.R]}</b></div>
   </div>`;
 }
+// Metodo dei bisestili: X(4k) = 2k mod 7; X(4k+j) = X(4k) − j
+const leapX = L => mod7(2*(L/4));
+const leapGroup = X => { const g=[]; for(let L=0;L<100;L+=4) if(leapX(L)===X) g.push(pad2(L)); return g; };
 function leapLine(yy){
-  const L=yy-yy%4, j=yy%4, base=mod7(2*(L/4)), X=mod7(base-j);
-  return j===0 ? `<div><b>’${pad2(yy)}</b> bisestile → <b>X = ${X}</b></div>`
+  const L=yy-yy%4, j=yy%4, base=leapX(L), X=mod7(base-j);
+  const main = j===0 ? `<div><b>’${pad2(yy)}</b> bisestile → <b>X = ${X}</b></div>`
     : `<div><b>’${pad2(yy)}</b> = ${pad2(L)} + ${j} → ${base} − ${j} = ${base-j}${base-j<0?` ≡ ${X}`:""} → <b>X = ${X}</b></div>`;
+  return main+`<div>Bisestili con X = ${base}: ${leapGroup(base).join(", ")}</div>`;
 }
-const oddHTML = yy => `<div class="explain">${yy<28?leapLine(yy):""}${oddLine(oddSteps(yy))}</div>`;
+const oddHTML = yy => `<div class="explain">${leapLine(yy)}${oddLine(oddSteps(yy))}</div>`;
 
 /* ================= Storage ================= */
 function load(k,def){ try{ const r=localStorage.getItem(k); return r===null?def:JSON.parse(r); }catch(e){ return def; } }
@@ -308,13 +312,14 @@ const LS={
   settings:"dd_settings_v2", review:"dd_review_v2", reviewYears:"wt_review_years_v1",
   // tipo "data": chiavi della versione precedente, per non perdere lo storico
   dataTimes:"doomsday_quiz_times_correct_v3", dataLog:"doomsday_quiz_error_log_v1", dataWrong:"dd_wrong_total_v2",
-  odd:"wt_stats_odd_v1", odd27:"wt_stats_odd27_v1", guided:"wt_stats_guided_v2", sprint:"wt_sprint_v1"
+  odd:"wt_stats_odd_v1", oddLeap:"wt_stats_oddleap_v1", guided:"wt_stats_guided_v2", sprint:"wt_sprint_v1"
 };
 
 const settings=Object.assign({
   min:1900,max:2099,fmtNum:false,autoNext:true,explainOk:false,src:"range",
-  qMode:"free",qType:"data",oddRange:"99",dur:{data:180,guided:180,odd:60}
+  qMode:"free",qType:"data",oddRange:"all",dur:{data:180,guided:180,odd:60}
 }, load(LS.settings,{}));
+if(settings.oddRange!=="leap") settings.oddRange="all";   // migra 99/27 della v5
 settings.dur=Object.assign({data:180,guided:180,odd:60},settings.dur||{});
 const saveSettings=()=>save(LS.settings,settings);
 
@@ -328,13 +333,13 @@ const emptyGuided=()=>({times:[],wrong:0,log:[],steps:{X:{t:[],w:0},XY:{t:[],w:0
 const stats={
   data:{times:nums(load(LS.dataTimes,[])), wrong:Number(load(LS.dataWrong,0))||0, log:arr(load(LS.dataLog,[]))},
   odd:Object.assign({times:[],wrong:0,log:[]}, load(LS.odd,{})),
-  odd27:Object.assign({times:[],wrong:0,log:[]}, load(LS.odd27,{})),
+  oddLeap:Object.assign({times:[],wrong:0,log:[]}, load(LS.oddLeap,{})),
   guided:Object.assign(emptyGuided(), load(LS.guided,{}))
 };
 function saveStats(t){
   if(t==="data"){ save(LS.dataTimes,stats.data.times); save(LS.dataLog,stats.data.log); save(LS.dataWrong,stats.data.wrong); }
   if(t==="odd") save(LS.odd,stats.odd);
-  if(t==="odd27") save(LS.odd27,stats.odd27);
+  if(t==="oddLeap") save(LS.oddLeap,stats.oddLeap);
   if(t==="guided") save(LS.guided,stats.guided);
 }
 let sprintRec=load(LS.sprint,{}); if(!sprintRec||typeof sprintRec!=="object") sprintRec={};
@@ -366,12 +371,12 @@ const now=()=>performance.now();
 const isQuiz=()=>mode==="quiz";
 const qType=()=>settings.qType, qMode=()=>settings.qMode;
 const usesYears=()=>isQuiz()&&qType()==="odd";
-const reviewYearKeys=()=>Object.keys(reviewYears).filter(k=>!is27()||+k<28);
+const reviewYearKeys=()=>Object.keys(reviewYears).filter(k=>!isLeapRange()||+k%4===0);
 const reviewCount=()=>usesYears()?reviewYearKeys().length:Object.keys(review).length;
-const TYPE_NAME={data:"Data",guided:"Guidata",odd:"Odd+11",odd27:"Odd+11 00–27"};
-const FALLBACK_THR={data:12,guided:15,odd:4,odd27:3};
-const is27=()=>qType()==="odd"&&settings.oddRange==="27";
-const statKey=()=>is27()?"odd27":qType();      // statistiche separate per 00–27
+const TYPE_NAME={data:"Data",guided:"Guidata",odd:"Odd+11",oddLeap:"Odd+11 bisestili"};
+const FALLBACK_THR={data:12,guided:15,odd:4,oddLeap:3};
+const isLeapRange=()=>qType()==="odd"&&settings.oddRange==="leap";
+const statKey=()=>isLeapRange()?"oddLeap":qType();      // statistiche separate per i bisestili
 function bonusThreshold(t){
   const ts=stats[t].times;
   return ts.length>=10?median(ts):FALLBACK_THR[t];
@@ -410,9 +415,10 @@ function pickYear(){
       lastKey=k; return +k;
     }
   }
-  const top=settings.oddRange==="27"?27:99;
-  let yy=randInt(0,top);
-  while(String(yy)===lastKey) yy=randInt(0,top);
+  const leap=settings.oddRange==="leap";
+  const rnd=()=>leap?4*randInt(0,24):randInt(0,99);
+  let yy=rnd();
+  while(String(yy)===lastKey) yy=rnd();
   lastKey=String(yy); return yy;
 }
 function makeQuestion(){
