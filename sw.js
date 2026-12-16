@@ -1,4 +1,4 @@
-const CACHE = "weekday-cache-v15";
+const CACHE = "weekday-cache-v16";
 const ASSETS = [
   "./",
   "./index.html",
